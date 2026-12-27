@@ -3,133 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2d5c">
 <title>Smart Spit Reporter — Portal</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#07101f;color:#dce6f5;min-height:100vh}
-a{color:#4fd1ff;text-decoration:none}
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
-.topbar{background:#0a1628;border-bottom:1px solid #1e3a5f;padding:8px 0;font-size:12px;color:#8aa4c8}
-.head{background:linear-gradient(135deg,#0a1628,#0f2747);border-bottom:3px solid #00d4ff;padding:14px 0;box-shadow:0 4px 20px rgba(0,212,255,.15)}
-.head .wrap{display:flex;align-items:center;gap:12px}
-.emblem{width:44px;height:44px;border-radius:50%;border:2px solid #00d4ff;background:#0f2747;display:flex;align-items:center;justify-content:center;font-size:20px}
-.head h1{margin:0;font-size:20px;color:#fff;letter-spacing:.4px}
-.head .sub{color:#8aa4c8;font-size:11px;letter-spacing:1.2px;margin-top:3px}
-.nav{background:#0a1628;position:sticky;top:0;z-index:20;border-bottom:1px solid #1e3a5f}
-.nav .wrap{display:flex;gap:0;overflow-x:auto;padding:0 8px;scrollbar-width:none}
-.nav .wrap::-webkit-scrollbar{display:none}
-.nav a{color:#b8cce8;text-decoration:none;padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
-.nav a:hover,.nav a.on{color:#fff;border-bottom-color:#00d4ff;background:#0f2747}
-main{padding:16px 0 40px}
-.page{padding:4px 16px 30px;max-width:1200px;margin:0 auto}
-h2{color:#fff;font-size:18px;margin:12px 0 8px}
-h3{color:#4fd1ff;font-size:15px;margin:8px 0 4px}
-p{color:#b8cce8;line-height:1.55}
-.card{background:#111d33;border:1px solid #1e3a5f;border-radius:8px;padding:16px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
-.stat{background:#111d33;border:1px solid #1e3a5f;border-left:4px solid #00d4ff;border-radius:8px;padding:12px 14px}
-.stat .num{font-size:24px;font-weight:800;color:#fff}
-.stat .lbl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8aa4c8}
-.stat.warn{border-left-color:#ffaa00}
-.stat.ok{border-left-color:#00ff88}
-.stat.bad{border-left-color:#ff4d6a}
-.badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700}
-.ok{background:#0d3320;color:#00ff88}
-.warn{background:#332a0d;color:#ffaa00}
-.bad{background:#330d1a;color:#ff4d6a}
-table{border-collapse:collapse;width:100%;background:#0f1a2e;border:1px solid #1e3a5f;border-radius:6px;overflow:hidden}
-th,td{padding:9px 11px;text-align:left;font-size:13px;border-bottom:1px solid #1e3a5f;color:#dce6f5}
-th{background:#0a1628;color:#4fd1ff;font-weight:700;white-space:nowrap}
-tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:#13233f}
-button{font-size:14px;font-weight:700;color:#07101f;cursor:pointer;border:0;border-radius:6px;padding:9px 15px;background:#00d4ff;box-shadow:0 4px 12px rgba(0,212,255,.25)}
-button:hover{background:#00b8e0;transform:translateY(-1px)}
-button.secondary{background:#2a3f5f;color:#dce6f5;box-shadow:none}
-button.danger{background:#ff4d6a;color:#fff}
-button.success{background:#00ff88;color:#07101f}
-input,select{font-size:14px;padding:8px 10px;border:1px solid #2a3f5f;border-radius:4px;background:#0a1628;color:#dce6f5;width:100%}
-label{color:#b8cce8;font-size:13px;font-weight:600}
-.form-row{margin:10px 0}
-.login-card{max-width:420px;margin:40px auto;background:#111d33;border-radius:8px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.4);border-top:4px solid #00d4ff}
-.login-card h1{color:#fff;font-size:20px;margin:0 0 6px}
-.login-card p{color:#8aa4c8;margin:4px 0 14px;font-size:14px}
-.challan{background:#111d33;border:1px solid #1e3a5f;border-radius:6px;margin:14px 0;overflow:hidden}
-.challan-head{background:linear-gradient(135deg,#0a1628,#0f2747);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3a5f}
-.challan-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.85;color:#8aa4c8}
-.challan-serial{font-family:monospace;font-size:18px;letter-spacing:1.5px;color:#4fd1ff}
-.challan-amount{font-size:26px;font-weight:800;color:#ffaa00}
-.challan-body{padding:14px 18px}
-.challan-foot{border-top:2px dashed #1e3a5f;padding:10px 18px;font-size:12px;color:#8aa4c8}
-.pay-qr{width:170px;height:170px;padding:8px;background:#fff;border:1px solid #1e3a5f;border-radius:8px;margin:0 auto}
-.pay-tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
-.pay-tag.test{background:#332a0d;color:#ffaa00}
-.pay-tag.paid{background:#0d3320;color:#00ff88}
-.hero{background:linear-gradient(135deg,#0a1628 0%,#0f2747 55%,#0a3d3a 100%);color:#fff;border-radius:10px;padding:26px 24px;margin:16px 0 8px;box-shadow:0 10px 28px rgba(0,0,0,.4);border:1px solid #1e3a5f}
-.hero h2{color:#fff;font-size:26px;margin:0 0 8px}
-.hero p{color:#b8cce8;margin:0 0 14px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(0,212,255,.12);color:#4fd1ff;border:1px solid #1e3a5f}
-.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:6px}
-.btn-light{background:#00d4ff;color:#07101f}
-.btn-outline{border:1px solid rgba(255,255,255,.3);color:#fff}
-.btn-primary{background:#00ff88;color:#07101f;box-shadow:0 6px 18px rgba(0,255,136,.25)}
-.check{list-style:none;padding:0;margin:0}
-.check li{padding:6px 0 6px 24px;position:relative;color:#b8cce8;font-size:13px;border-bottom:1px dashed #1e3a5f}
-.check li:last-child{border-bottom:0}
-.check li::before{content:"\2713";position:absolute;left:0;top:5px;color:#00ff88;font-weight:800}
-.callout{background:#0d3320;border:2px solid #00ff88;border-radius:10px;padding:18px;margin:16px 0;text-align:center}
-.callout h3{color:#00ff88;margin:0 0 6px}
-.callout p{color:#b8cce8;margin:0 0 12px}
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px;background:#0f1a2e;border:1px solid #1e3a5f;border-radius:4px;padding:10px 12px}
-.toolbar input{flex:1 1 220px;max-width:340px}
-.note{background:#1a2a1a;border-left:5px solid #ffaa00;border-radius:4px;padding:10px 14px;color:#ffcc66;margin:10px 0}
-.note.err{background:#2a1a1a;border-left-color:#ff4d6a;color:#ff8a9e}
-.note.ok{background:#0d3320;border-left-color:#00ff88;color:#00ff88}
-.gov-foot{background:#0a1628;color:#8aa4c8;margin-top:30px;border-top:1px solid #1e3a5f}
-.gov-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:16px;font-size:12px}
-.gov-foot a{color:#4fd1ff}
-.disclaimer{font-size:11px;color:#5b7a9e;padding-bottom:14px}
-.muted{color:#8aa4c8;font-size:12px}
-.kv{font-size:13px;margin:4px 0;color:#b8cce8}
-.kv b{color:#fff}
-.hidden{display:none!important}
-.center{text-align:center}
-.page-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px}
-.page-title h2{margin:0}
-/* sections */
-.sec{background:#111d33;border:1px solid #1e3a5f;border-top:3px solid #00d4ff;border-radius:8px;margin:12px 0;overflow:hidden}
-.sec>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#fff;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;user-select:none;background:#0f1a2e}
-.sec>summary::-webkit-details-marker{display:none}
-.sec>summary::before{content:'\25B6';font-size:10px;color:#00d4ff;transition:transform .15s}
-.sec[open]>summary::before{transform:rotate(90deg)}
-.sec>summary:hover{background:#13233f}
-.sec-body{padding:14px 16px}
-.grid{display:grid;gap:14px}
-.grid-2{grid-template-columns:1.1fr .9fr}
-.grid-3{grid-template-columns:repeat(3,1fr)}
-@media (max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr 1fr}}
-@media (max-width:620px){.wrap{padding:0 12px}.grid-2,.grid-3{grid-template-columns:1fr}button{width:100%}table{display:block;overflow-x:auto}}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #1b2a34; font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  background: radial-gradient(900px 520px at 10% -8%, rgba(11,79,156,.14) 0%, transparent 62%),
+    radial-gradient(760px 460px at 92% 4%, rgba(19,136,8,.10) 0%, transparent 60%),
+    linear-gradient(180deg, #f5f8fc 0%, #eef1f5 46%, #e7edf5 100%);
+  background-attachment: fixed; min-height: 100vh; }
+a { color: #0b4f9c; text-decoration: none; }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.gov-top { background: #e9edf2; border-bottom: 1px solid #cfd8e3; font-size: 12px; color: #33424d; }
+.gov-top .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-top: 7px; padding-bottom: 7px; }
+.gov-head { background: linear-gradient(135deg, #0b2d5c 0%, #123b73 50%, #0a2447 100%); border-bottom: 4px solid #e07b00; box-shadow: 0 6px 24px rgba(11,45,92,.35); }
+.gov-head .wrap { display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.emblem { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f5c451; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; font-size: 22px; flex: 0 0 auto; }
+.gov-head h1 { margin: 0; color: #fff; font-size: 20px; letter-spacing: .3px; }
+.gov-head .sub { margin-top: 3px; color: #cfe0f5; font-size: 11px; letter-spacing: 1px; }
+.tricolor { height: 3px; background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%); }
+.gov-nav { background: #0b2447; position: sticky; top: 0; z-index: 20; }
+.gov-nav .wrap { display: flex; gap: 0; overflow-x: auto; padding: 0 12px; scrollbar-width: none; }
+.gov-nav .wrap::-webkit-scrollbar { display: none; }
+.gov-nav a { color: #e7eefc; text-decoration: none; padding: 11px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.gov-nav a:hover, .gov-nav a.on { background: #123b73; color: #fff; }
+main { padding: 18px 0 40px; }
+.page { padding: 4px 20px 30px; max-width: 1100px; margin: 0 auto; }
+h2 { color: #0b2545; font-size: 18px; margin: 12px 0 8px; }
+h3 { color: #0b2545; font-size: 15px; margin: 8px 0 4px; }
+p { color: #33424d; line-height: 1.55; }
+.card { background: #fff; border: 1px solid #d6dee8; border-top: 4px solid #0b4f9c; border-radius: 8px; padding: 16px; box-shadow: 0 4px 14px rgba(16,38,60,.10); margin: 12px 0; }
+.card.green { border-top-color: #138808; }
+.card.orange { border-top-color: #e07b00; }
+.card.gold { border-top-color: #c99700; }
+.sec { background: #fff; border: 1px solid #d6dee8; border-top: 4px solid #0b4f9c; border-radius: 8px; padding: 0; margin: 12px 0; box-shadow: 0 4px 14px rgba(16,38,60,.10); overflow: hidden; }
+.sec > summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: #0b2545; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+.sec > summary::-webkit-details-marker { display: none; }
+.sec > summary::before { content: '\25B6'; font-size: 10px; color: #0b4f9c; transition: transform .15s; }
+.sec[open] > summary::before { transform: rotate(90deg); }
+.sec > summary:hover { background: #f5f8fc; }
+.sec-body { padding: 0 16px 16px; }
+.grid { display: grid; gap: 14px; }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-2 { grid-template-columns: 1.1fr .9fr; }
+.cam-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+.stat { background: #fff; border: 1px solid #d6dee8; border-left: 5px solid #0b4f9c; border-radius: 8px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(16,38,60,.10); }
+.stat .num { font-size: 24px; font-weight: 800; color: #0b2545; }
+.stat .lbl { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #5b6f7b; }
+.stat.warn-card { border-left-color: #c77700; }
+.stat.ok-card { border-left-color: #138808; }
+.stat.bad-card { border-left-color: #b42318; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.ok { background: #e6f4e6; color: #0a6b1f; }
+.warn { background: #fff4e0; color: #8a4b00; }
+.bad { background: #fde8e8; color: #a11212; }
+table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #d6dee8; border-radius: 6px; overflow: hidden; }
+th, td { padding: 9px 11px; text-align: left; font-size: 13px; border-bottom: 1px solid #e7ecf2; }
+th { background: #e8eef6; color: #0b2545; font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f5f8fc; }
+button { font-size: 14px; font-weight: 700; color: #fff; cursor: pointer; border: 0; border-radius: 6px; padding: 9px 15px; background: #0b4f9c; box-shadow: 0 4px 12px rgba(11,79,156,.25); }
+button:hover { background: #083a75; transform: translateY(-1px); }
+button.secondary { background: #5b6f7b; box-shadow: none; }
+button.danger { background: #b42318; }
+button.success { background: #138808; }
+input, select { font-size: 14px; padding: 8px 10px; border: 1px solid #b9c6d4; border-radius: 4px; background: #fff; color: #10202b; width: 100%; }
+label { color: #1f2d36; font-size: 13px; font-weight: 600; }
+.form-row { margin: 10px 0; }
+.login-card { max-width: 420px; margin: 40px auto; background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 8px 24px rgba(16,38,60,.18); border-top: 5px solid #0b2d5c; }
+.login-card h1 { color: #0b2545; font-size: 20px; margin: 0 0 6px; text-shadow: none; }
+.login-card p { color: #4b5f6b; margin: 4px 0 14px; font-size: 14px; }
+.challan { background: #fff; border: 1px solid #d6dee8; border-radius: 6px; margin: 14px 0; overflow: hidden; }
+.challan-head { background: linear-gradient(135deg, #0b2d5c, #123b73); color: #fff; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.challan-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: .85; }
+.challan-serial { font-family: monospace; font-size: 18px; letter-spacing: 1.5px; }
+.challan-amount { font-size: 26px; font-weight: 800; color: #ffd98a; }
+.challan-body { padding: 14px 18px; }
+.challan-body table { box-shadow: none; border: 1px solid #e7ecf2; }
+.challan-foot { border-top: 2px dashed #cfdde6; padding: 10px 18px; font-size: 12px; color: #5b6f7b; }
+.pay-qr { width: 170px; height: 170px; padding: 8px; background: #fff; border: 1px solid #cfd8e3; border-radius: 8px; margin: 0 auto; }
+.pay-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pay-tag.test { background: #ffedcf; color: #8a4b00; }
+.pay-tag.paid { background: #d9f6e6; color: #0a6b3a; }
+.hero { background: linear-gradient(135deg, #0b2d5c 0%, #123b73 55%, #0f766e 100%); color: #fff; border-radius: 10px; padding: 26px 24px; margin: 16px 0 8px; box-shadow: 0 10px 28px rgba(16,38,60,.28); }
+.hero h2 { color: #fff; font-size: 26px; margin: 0 0 8px; }
+.hero p { color: #d9e6f7; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.14); color: #fff; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px 18px; border-radius: 6px; }
+.btn-light { background: #fff; color: #0b2d5c; }
+.btn-outline { border: 1px solid rgba(255,255,255,.55); color: #fff; }
+.btn-primary { background: #138808; color: #fff; box-shadow: 0 6px 18px rgba(19,136,8,.35); }
+.check { list-style: none; padding: 0; margin: 0; }
+.check li { padding: 6px 0 6px 24px; position: relative; color: #33424d; font-size: 13px; border-bottom: 1px dashed #e1e7ee; }
+.check li:last-child { border-bottom: 0; }
+.check li::before { content: "\2713"; position: absolute; left: 0; top: 5px; color: #138808; font-weight: 800; }
+.callout { background: #e6f4e6; border: 2px solid #138808; border-radius: 10px; padding: 18px; margin: 16px 0; text-align: center; }
+.callout h3 { color: #0a6b1f; margin: 0 0 6px; }
+.callout p { color: #1f4d2a; margin: 0 0 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; background: #f7f9fc; border: 1px solid #d6dee8; border-radius: 4px; padding: 10px 12px; }
+.toolbar input { flex: 1 1 220px; max-width: 340px; }
+.note { background: #fff7e6; border-left: 5px solid #e07b00; border-radius: 4px; padding: 10px 14px; color: #6b4a00; margin: 10px 0; }
+.note.err { background: #fde8e8; border-left-color: #b42318; color: #a11212; font-weight: 600; }
+.note.ok { background: #e6f4e6; border-left-color: #138808; color: #0a6b1f; }
+.gov-foot { background: #0b2447; color: #cfe0f5; margin-top: 30px; }
+.gov-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 16px; padding-bottom: 16px; font-size: 12px; }
+.gov-foot a { color: #bcd8ff; }
+.disclaimer { font-size: 11px; color: #9fb6d0; padding-bottom: 14px; }
+.muted { color: #5b6f7b; font-size: 12px; }
+.hidden { display: none !important; }
+.center { text-align: center; }
+.page-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 2px; }
+.page-title h2 { margin: 0; }
+.kv { font-size: 13px; margin: 4px 0; color: #33424d; }
+.kv b { color: #0b2545; }
+@media (max-width: 900px) { .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .wrap { padding: 0 12px; } .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; } .gov-top .wrap { justify-content: center; text-align: center; } .emblem { width: 40px; height: 40px; } .gov-head h1 { font-size: 17px; } table { display: block; overflow-x: auto; } button { width: 100%; } }
 </style>
 </head>
 <body>
 
-<div class="topbar"><div class="wrap"><span>Smart Spit Reporter &middot; Public Sanitation</span><span style="float:right">Offline portal</span></div></div>
+<div class="gov-top">
+  <div class="wrap">
+    <span>Bharat Sarkar &middot; Public Sanitation</span>
+    <span>Department of Urban Sanitation</span>
+  </div>
+</div>
 
-<header class="head"><div class="wrap">
-  <div class="emblem">&#128247;</div>
-  <div><h1>Smart Spit Reporter</h1><div class="sub">PUBLIC SANITATION ENFORCEMENT PORTAL</div></div>
-</div></header>
+<header class="gov-head">
+  <div class="wrap">
+    <div class="emblem">&#128247;</div>
+    <div>
+      <h1>Smart Spit Reporter</h1>
+      <div class="sub">PUBLIC SANITATION ENFORCEMENT PORTAL</div>
+    </div>
+  </div>
+</header>
+<div class="tricolor"></div>
 
-<nav class="gov-nav" id="nav" style="background:#0a1628;border-bottom:1px solid #1e3a5f"></nav>
+<nav class="gov-nav" id="nav"></nav>
 
 <main id="app"></main>
 
-<footer class="gov-foot"><div class="wrap">
-  <span>&copy; 2026 Smart Spit Reporter &middot; Officer-approved challans only.</span>
-  <span><a href="#/">Top</a></span>
-</div><div class="wrap disclaimer">Offline portal. Real data stored in this browser. Not an official Government of India website.</div></footer>
+<footer class="gov-foot">
+  <div class="wrap">
+    <span>&copy; 2026 Smart Spit Reporter &middot; Officer-approved challans only.</span>
+    <span><a href="#/">Top</a></span>
+  </div>
+  <div class="wrap disclaimer">Offline portal. Real data stored in this browser. Not an official Government of India website.</div>
+</footer>
 
 <script>
 const TOKEN_KEY='ssr_officer_token';
@@ -145,7 +172,6 @@ function sec(title,body,open){return '<details class="sec"'+(open?' open':'')+'>
 
 const VEHICLES={'MH 12 AB 1234':{name:'Ramesh Patil',vehicle:'Maruti Swift',city:'Mumbai',contact:'98200 11111'},'DL 8C AB 9999':{name:'Anita Verma',vehicle:'Honda Activa',city:'Delhi',contact:'98100 22222'},'KA 05 MN 4321':{name:'Rajesh Kumar',vehicle:'Tata Nexon',city:'Bengaluru',contact:'98765 33333'},'GJ 01 CD 5678':{name:'Priya Sharma',vehicle:'Hyundai i20',city:'Ahmedabad',contact:'91234 44444'}};
 
-// Data store
 const DB={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
 function seed(){
   if(DB.get('seeded'))return;
@@ -216,20 +242,19 @@ async function render(path){
 
 (function init(){
   const t=getToken();
-  if(t){try{isOfficer=true;}catch(e){setToken(null);isOfficer=false;}}
+  if(t)isOfficer=true;
   route();
 })();
 function requireOfficer(){if(!isOfficer){goto('/login');return false;}return true;}
 
-// Landing
 function viewLanding(){
   app.innerHTML='<div class="page">'+
-    '<section class="hero"><div><span style="display:inline-block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#ffaa00;font-weight:700;margin-bottom:8px">Clean public places &middot; Officer approved</span>'+
+    '<section class="hero"><div><span style="display:inline-block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#ffd98a;font-weight:700;margin-bottom:8px">Clean public places &middot; Officer approved</span>'+
       '<h2>A camera that sees spitting. A challan that waits for an officer.</h2>'+
       '<p>Smart Spit Reporter watches a public place with a camera. When it sees a spit, it saves the proof and sends a report. An officer checks the proof and approves the challan. The vehicle owner pays online by QR.</p>'+
       '<div class="chips"><span class="chip">No face recognition</span><span class="chip">Officer approval needed</span><span class="chip">Clear plate or Unidentified</span><span class="chip">QR payment</span></div>'+
       '<div class="hero-actions"><a class="btn btn-light" href="#/login">Officer login</a><a class="btn btn-outline" href="#/about">How it works</a></div></div>'+
-      '<div style="text-align:center"><div class="emblem" style="margin:0 auto 10px">&#128247;</div><b style="display:block;font-size:15px;color:#fff">Smart Spit Reporter</b><small style="color:#8aa4c8;font-size:12px">Camera &rarr; Proof &rarr; Officer &rarr; Challan</small></div>'+
+      '<div style="text-align:center"><div class="emblem" style="margin:0 auto 10px">&#128247;</div><b style="display:block;font-size:15px;color:#fff">Smart Spit Reporter</b><small style="color:#cfe0f5;font-size:12px">Camera &rarr; Proof &rarr; Officer &rarr; Challan</small></div>'+
     '</section>'+
     '<div class="card"><h3>Key features</h3><ul class="check">'+
       '<li>Spit detection with face points, mouth shape, head still check and falling drop check</li>'+
@@ -243,7 +268,6 @@ function viewLanding(){
   '</div>';
 }
 
-// Login
 function viewLogin(q){
   if(isOfficer){goto('/');return;}
   app.innerHTML='<div class="page"><div class="login-card"><h1>Officer login</h1><p>Sign in to review reports and approve challans.</p>'+
@@ -262,8 +286,7 @@ function viewLogin(q){
   };
 }
 
-// Dashboard
-async function viewDashboard(){
+function viewDashboard(){
   if(!requireOfficer())return;
   const reports=getReports();
   const challans=getChallans();
@@ -275,20 +298,19 @@ async function viewDashboard(){
   const fineTotal=challans.reduce((a,c)=>a+c.amount,0);
   const paidTotal=challans.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
   const paidCount=challans.filter(c=>c.paid).length;
-  // top plates
   const plateMap={};
   challans.forEach(c=>{if(c.plate!=='Unidentified')plateMap[c.plate]=(plateMap[c.plate]||0)+1;});
   const topPlates=Object.entries(plateMap).map(([plate,n])=>({plate,n})).sort((a,b)=>b.n-a.n).slice(0,5);
 
   const statsBody='<div class="stats">'+
-    '<div class="stat warn"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
-    '<div class="stat ok"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
-    '<div class="stat bad"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+    '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+    '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+    '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
     '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
   '</div>'+
   '<div class="stats">'+
     '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
-    '<div class="stat ok"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Paid ('+paidCount+')</div></div>'+
+    '<div class="stat ok-card"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Paid ('+paidCount+')</div></div>'+
     '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
     '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
   '</div>';
@@ -301,10 +323,10 @@ async function viewDashboard(){
   const topBody=topPlates.length?'<table><thead><tr><th>Plate</th><th>Challans</th></tr></thead><tbody>'+
     topPlates.map(x=>'<tr><td>'+esc(x.plate)+'</td><td>'+x.n+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No data.</p>';
   const quickBody='<div style="display:flex;flex-wrap:wrap;gap:8px">'+
-    '<a class="btn btn-light" href="#/reports?status=PENDING" style="background:#00d4ff;color:#07101f">Pending reports</a>'+
-    '<a class="btn btn-light" href="#/challans" style="background:#00d4ff;color:#07101f">Challans</a>'+
-    '<a class="btn btn-light" href="#/cameras" style="background:#00d4ff;color:#07101f">Cameras</a>'+
-    '<a class="btn btn-light" href="#/owner" style="background:#00d4ff;color:#07101f">Owner check</a>'+
+    '<a class="btn btn-light" href="#/reports?status=PENDING" style="background:#0b4f9c;color:#fff">Pending reports</a>'+
+    '<a class="btn btn-light" href="#/challans" style="background:#0b4f9c;color:#fff">Challans</a>'+
+    '<a class="btn btn-light" href="#/cameras" style="background:#0b4f9c;color:#fff">Cameras</a>'+
+    '<a class="btn btn-light" href="#/owner" style="background:#0b4f9c;color:#fff">Owner check</a>'+
   '</div>';
   app.innerHTML='<div class="page">'+
     sec('Summary',statsBody)+
@@ -315,7 +337,6 @@ async function viewDashboard(){
   '</div>';
 }
 
-// Reports
 function viewReports(q){
   if(!requireOfficer())return;
   const status=(q.get('status')||'ALL').toUpperCase();
@@ -336,7 +357,6 @@ function viewReports(q){
   document.getElementById('sf').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('si').value.trim();goto('/reports?status='+status+(v?'&q='+encodeURIComponent(v):''));};
 }
 
-// Report detail
 function viewReport(id){
   if(!requireOfficer())return;
   const reports=getReports();
@@ -371,7 +391,7 @@ function viewReport(id){
         '<button class="danger" id="rej">Reject</button>'+
       '</div></div>':'')+
     (challan?'<div class="card"><h3>Challan created</h3><p>CH-'+String(challan.id).padStart(4,'0')+' &middot; '+fmt(challan.amount)+' &middot; '+(challan.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</p>'+
-      '<a class="btn btn-light" href="#/pay/'+challan.pay_token+'" style="background:#00d4ff;color:#07101f;margin-top:8px;display:inline-block">Open payment page</a></div>':'')+
+      '<a class="btn btn-light" href="#/pay/'+challan.pay_token+'" style="background:#0b4f9c;color:#fff;margin-top:8px;display:inline-block">Open payment page</a></div>':'')+
   '</div>';
   const aBtn=document.getElementById('appr');
   if(aBtn)aBtn.onclick=()=>{
@@ -399,7 +419,6 @@ function viewReport(id){
   };
 }
 
-// Challans
 function viewChallans(){
   if(!requireOfficer())return;
   const rows=getChallans().slice().sort((a,b)=>b.id-a.id);
@@ -410,9 +429,9 @@ function viewChallans(){
     '<div class="page-title"><h2>Challans</h2></div>'+
     '<div class="stats">'+
       '<div class="stat"><div class="num">'+rows.length+'</div><div class="lbl">Total</div></div>'+
-      '<div class="stat ok"><div class="num">'+paidCount+'</div><div class="lbl">Paid</div></div>'+
-      '<div class="stat ok"><div class="num">'+fmt(paidAmt)+'</div><div class="lbl">Collected</div></div>'+
-      '<div class="stat warn"><div class="num">'+fmt(unpaidAmt)+'</div><div class="lbl">Pending</div></div>'+
+      '<div class="stat ok-card"><div class="num">'+paidCount+'</div><div class="lbl">Paid</div></div>'+
+      '<div class="stat ok-card"><div class="num">'+fmt(paidAmt)+'</div><div class="lbl">Collected</div></div>'+
+      '<div class="stat warn-card"><div class="num">'+fmt(unpaidAmt)+'</div><div class="lbl">Pending</div></div>'+
     '</div>'+
     (rows.length?'<table><thead><tr><th>Challan</th><th>Report</th><th>Plate</th><th>Amount</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>'+
       rows.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+c.report_id+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+esc(c.created)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay link</a></td></tr>').join('')+
@@ -420,7 +439,6 @@ function viewChallans(){
   '</div>';
 }
 
-// Payment
 function viewPay(q,token){
   const challans=getChallans();
   const c=challans.find(x=>x.pay_token===token);
@@ -476,7 +494,6 @@ function viewPay(q,token){
   };
 }
 
-// Cameras
 function viewCameras(){
   if(!requireOfficer())return;
   const rows=getCameras();
@@ -490,7 +507,7 @@ function viewCameras(){
       '</div>'+
       '<button id="addcam">Connect camera</button>'+
     '</div>'+
-    '<div id="camgrid"></div>'+
+    '<div class="cam-grid" id="camgrid"></div>'+
   '</div>';
   renderCamGrid(rows);
   document.getElementById('addcam').onclick=()=>{
@@ -513,7 +530,6 @@ function renderCamGrid(rows){
 }
 function removeCam(id){const cams=getCameras().filter(c=>c.id!==id);setCameras(cams);viewCameras();}
 
-// Stats
 function viewStats(){
   if(!requireOfficer())return;
   const reports=getReports();
@@ -532,26 +548,25 @@ function viewStats(){
     '<div class="page-title"><h2>Statistics</h2></div>'+
     '<div class="stats">'+
       '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
-      '<div class="stat warn"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
-      '<div class="stat ok"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
-      '<div class="stat bad"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+      '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+      '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+      '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
     '</div>'+
     '<div class="stats">'+
       '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
-      '<div class="stat ok"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Collected</div></div>'+
+      '<div class="stat ok-card"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Collected</div></div>'+
       '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
       '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
     '</div>'+
     '<div class="card"><h3>Reports by camera</h3>'+
-      byArr.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:#b8cce8"><span>'+esc(x.camera)+'</span><div style="background:#1e3a5f;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#00d4ff;border-radius:999px;width:'+Math.round(x.n/maxC*100)+'%"></span></div><span>'+x.n+'</span></div>').join('')+
+      byArr.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:#33424d"><span>'+esc(x.camera)+'</span><div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+Math.round(x.n/maxC*100)+'%"></span></div><span>'+x.n+'</span></div>').join('')+
     '</div>'+
     '<div class="card"><h3>Approval rate</h3>'+
-      '<div style="background:#1e3a5f;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#00d4ff;border-radius:999px;width:'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'%"></span></div>'+
+      '<div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'%"></span></div>'+
       '<p class="muted">'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'% of reports approved.</p></div>'+
   '</div>';
 }
 
-// Owner check
 function viewOwner(q){
   const plate=(q.get('plate')||'').trim();
   let result='';
@@ -579,7 +594,6 @@ function viewOwner(q){
   document.getElementById('of').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('op').value.trim();goto('/owner?plate='+encodeURIComponent(v));};
 }
 
-// About
 function viewAbout(){
   app.innerHTML='<div class="page">'+
     '<div class="page-title"><h2>How it works</h2></div>'+
