@@ -329,11 +329,10 @@ function viewDashboard(){
     '<a class="btn btn-light" href="#/owner" style="background:#0b4f9c;color:#fff">Owner check</a>'+
   '</div>';
   app.innerHTML='<div class="page">'+
-    sec('Summary',statsBody)+
-    sec('Pending reports',pendingBody)+
-    sec('Recent challans',recentBody)+
-    sec('Top plates',topBody)+
-    sec('Quick links',quickBody)+
+    sec('Summary',statsBody,true)+
+    sec('Pending reports',pendingBody,true)+
+    sec('Recent challans',recentBody,true)+
+    sec('Quick links',quickBody,true)+
   '</div>';
 }
 
