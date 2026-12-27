@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Spit Reporter — Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#07101f;color:#dce6f5;min-height:100vh}
+a{color:#4fd1ff;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.topbar{background:#0a1628;border-bottom:1px solid #1e3a5f;padding:8px 0;font-size:12px;color:#8aa4c8}
+.head{background:linear-gradient(135deg,#0a1628,#0f2747);border-bottom:3px solid #00d4ff;padding:14px 0;box-shadow:0 4px 20px rgba(0,212,255,.15)}
+.head .wrap{display:flex;align-items:center;gap:12px}
+.emblem{width:44px;height:44px;border-radius:50%;border:2px solid #00d4ff;background:#0f2747;display:flex;align-items:center;justify-content:center;font-size:20px}
+.head h1{margin:0;font-size:20px;color:#fff;letter-spacing:.4px}
+.head .sub{color:#8aa4c8;font-size:11px;letter-spacing:1.2px;margin-top:3px}
+.nav{background:#0a1628;position:sticky;top:0;z-index:20;border-bottom:1px solid #1e3a5f}
+.nav .wrap{display:flex;gap:0;overflow-x:auto;padding:0 8px;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav a{color:#b8cce8;text-decoration:none;padding:12px 14px;font-size:13px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.nav a:hover,.nav a.on{color:#fff;border-bottom-color:#00d4ff;background:#0f2747}
+main{padding:16px 0 40px}
+.page{padding:4px 16px 30px;max-width:1200px;margin:0 auto}
+h2{color:#fff;font-size:18px;margin:12px 0 8px}
+h3{color:#4fd1ff;font-size:15px;margin:8px 0 4px}
+p{color:#b8cce8;line-height:1.55}
+.card{background:#111d33;border:1px solid #1e3a5f;border-radius:8px;padding:16px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:#111d33;border:1px solid #1e3a5f;border-left:4px solid #00d4ff;border-radius:8px;padding:12px 14px}
+.stat .num{font-size:24px;font-weight:800;color:#fff}
+.stat .lbl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#8aa4c8}
+.stat.warn{border-left-color:#ffaa00}
+.stat.ok{border-left-color:#00ff88}
+.stat.bad{border-left-color:#ff4d6a}
+.badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700}
+.ok{background:#0d3320;color:#00ff88}
+.warn{background:#332a0d;color:#ffaa00}
+.bad{background:#330d1a;color:#ff4d6a}
+table{border-collapse:collapse;width:100%;background:#0f1a2e;border:1px solid #1e3a5f;border-radius:6px;overflow:hidden}
+th,td{padding:9px 11px;text-align:left;font-size:13px;border-bottom:1px solid #1e3a5f;color:#dce6f5}
+th{background:#0a1628;color:#4fd1ff;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#13233f}
+button{font-size:14px;font-weight:700;color:#07101f;cursor:pointer;border:0;border-radius:6px;padding:9px 15px;background:#00d4ff;box-shadow:0 4px 12px rgba(0,212,255,.25)}
+button:hover{background:#00b8e0;transform:translateY(-1px)}
+button.secondary{background:#2a3f5f;color:#dce6f5;box-shadow:none}
+button.danger{background:#ff4d6a;color:#fff}
+button.success{background:#00ff88;color:#07101f}
+input,select{font-size:14px;padding:8px 10px;border:1px solid #2a3f5f;border-radius:4px;background:#0a1628;color:#dce6f5;width:100%}
+label{color:#b8cce8;font-size:13px;font-weight:600}
+.form-row{margin:10px 0}
+.login-card{max-width:420px;margin:40px auto;background:#111d33;border-radius:8px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.4);border-top:4px solid #00d4ff}
+.login-card h1{color:#fff;font-size:20px;margin:0 0 6px}
+.login-card p{color:#8aa4c8;margin:4px 0 14px;font-size:14px}
+.challan{background:#111d33;border:1px solid #1e3a5f;border-radius:6px;margin:14px 0;overflow:hidden}
+.challan-head{background:linear-gradient(135deg,#0a1628,#0f2747);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3a5f}
+.challan-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.85;color:#8aa4c8}
+.challan-serial{font-family:monospace;font-size:18px;letter-spacing:1.5px;color:#4fd1ff}
+.challan-amount{font-size:26px;font-weight:800;color:#ffaa00}
+.challan-body{padding:14px 18px}
+.challan-foot{border-top:2px dashed #1e3a5f;padding:10px 18px;font-size:12px;color:#8aa4c8}
+.pay-qr{width:170px;height:170px;padding:8px;background:#fff;border:1px solid #1e3a5f;border-radius:8px;margin:0 auto}
+.pay-tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.pay-tag.test{background:#332a0d;color:#ffaa00}
+.pay-tag.paid{background:#0d3320;color:#00ff88}
+.hero{background:linear-gradient(135deg,#0a1628 0%,#0f2747 55%,#0a3d3a 100%);color:#fff;border-radius:10px;padding:26px 24px;margin:16px 0 8px;box-shadow:0 10px 28px rgba(0,0,0,.4);border:1px solid #1e3a5f}
+.hero h2{color:#fff;font-size:26px;margin:0 0 8px}
+.hero p{color:#b8cce8;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(0,212,255,.12);color:#4fd1ff;border:1px solid #1e3a5f}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-block;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:6px}
+.btn-light{background:#00d4ff;color:#07101f}
+.btn-outline{border:1px solid rgba(255,255,255,.3);color:#fff}
+.btn-primary{background:#00ff88;color:#07101f;box-shadow:0 6px 18px rgba(0,255,136,.25)}
+.check{list-style:none;padding:0;margin:0}
+.check li{padding:6px 0 6px 24px;position:relative;color:#b8cce8;font-size:13px;border-bottom:1px dashed #1e3a5f}
+.check li:last-child{border-bottom:0}
+.check li::before{content:"\2713";position:absolute;left:0;top:5px;color:#00ff88;font-weight:800}
+.callout{background:#0d3320;border:2px solid #00ff88;border-radius:10px;padding:18px;margin:16px 0;text-align:center}
+.callout h3{color:#00ff88;margin:0 0 6px}
+.callout p{color:#b8cce8;margin:0 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 6px;background:#0f1a2e;border:1px solid #1e3a5f;border-radius:4px;padding:10px 12px}
+.toolbar input{flex:1 1 220px;max-width:340px}
+.note{background:#1a2a1a;border-left:5px solid #ffaa00;border-radius:4px;padding:10px 14px;color:#ffcc66;margin:10px 0}
+.note.err{background:#2a1a1a;border-left-color:#ff4d6a;color:#ff8a9e}
+.note.ok{background:#0d3320;border-left-color:#00ff88;color:#00ff88}
+.gov-foot{background:#0a1628;color:#8aa4c8;margin-top:30px;border-top:1px solid #1e3a5f}
+.gov-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:16px;font-size:12px}
+.gov-foot a{color:#4fd1ff}
+.disclaimer{font-size:11px;color:#5b7a9e;padding-bottom:14px}
+.muted{color:#8aa4c8;font-size:12px}
+.kv{font-size:13px;margin:4px 0;color:#b8cce8}
+.kv b{color:#fff}
+.hidden{display:none!important}
+.center{text-align:center}
+.page-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px}
+.page-title h2{margin:0}
+/* sections */
+.sec{background:#111d33;border:1px solid #1e3a5f;border-top:3px solid #00d4ff;border-radius:8px;margin:12px 0;overflow:hidden}
+.sec>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:#fff;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;user-select:none;background:#0f1a2e}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:'\25B6';font-size:10px;color:#00d4ff;transition:transform .15s}
+.sec[open]>summary::before{transform:rotate(90deg)}
+.sec>summary:hover{background:#13233f}
+.sec-body{padding:14px 16px}
+.grid{display:grid;gap:14px}
+.grid-2{grid-template-columns:1.1fr .9fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.wrap{padding:0 12px}.grid-2,.grid-3{grid-template-columns:1fr}button{width:100%}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap"><span>Smart Spit Reporter &middot; Public Sanitation</span><span style="float:right">Offline portal</span></div></div>
+
+<header class="head"><div class="wrap">
+  <div class="emblem">&#128247;</div>
+  <div><h1>Smart Spit Reporter</h1><div class="sub">PUBLIC SANITATION ENFORCEMENT PORTAL</div></div>
+</div></header>
+
+<nav class="gov-nav" id="nav" style="background:#0a1628;border-bottom:1px solid #1e3a5f"></nav>
+
+<main id="app"></main>
+
+<footer class="gov-foot"><div class="wrap">
+  <span>&copy; 2026 Smart Spit Reporter &middot; Officer-approved challans only.</span>
+  <span><a href="#/">Top</a></span>
+</div><div class="wrap disclaimer">Offline portal. Real data stored in this browser. Not an official Government of India website.</div></footer>
+
+<script>
+const TOKEN_KEY='ssr_officer_token';
+function getToken(){return localStorage.getItem(TOKEN_KEY);}
+function setToken(t){if(t)localStorage.setItem(TOKEN_KEY,t);else localStorage.removeItem(TOKEN_KEY);}
+function uid(){return 't'+Math.random().toString(36).slice(2,10);}
+function now(){const d=new Date();return d.toISOString().slice(0,19).replace('T',' ');}
+function mins(m){const d=new Date(Date.now()-m*60000);return d.toISOString().slice(0,19).replace('T',' ');}
+function fmt(n){return 'Rs. '+Number(n).toLocaleString('en-IN');}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusBadge(s){if(s==='APPROVED')return '<span class="badge ok">APPROVED</span>';if(s==='REJECTED')return '<span class="badge bad">REJECTED</span>';return '<span class="badge warn">PENDING</span>';}
+function sec(title,body,open){return '<details class="sec"'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="sec-body">'+body+'</div></details>';}
+
+const VEHICLES={'MH 12 AB 1234':{name:'Ramesh Patil',vehicle:'Maruti Swift',city:'Mumbai',contact:'98200 11111'},'DL 8C AB 9999':{name:'Anita Verma',vehicle:'Honda Activa',city:'Delhi',contact:'98100 22222'},'KA 05 MN 4321':{name:'Rajesh Kumar',vehicle:'Tata Nexon',city:'Bengaluru',contact:'98765 33333'},'GJ 01 CD 5678':{name:'Priya Sharma',vehicle:'Hyundai i20',city:'Ahmedabad',contact:'91234 44444'}};
+
+// Data store
+const DB={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
+function seed(){
+  if(DB.get('seeded'))return;
+  const reports=[
+    {id:1,created:mins(12),plate:'MH 12 AB 1234',plate_conf:0.91,association:'same vehicle',score:0.72,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 1'},
+    {id:2,created:mins(35),plate:'DL 8C AB 9999',plate_conf:0.84,association:'same vehicle',score:0.68,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 2'},
+    {id:3,created:mins(50),plate:'Unidentified',plate_conf:0,association:'no plate read - person may be on foot',score:0.61,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 1'},
+    {id:4,created:mins(120),plate:'KA 05 MN 4321',plate_conf:0.88,association:'same vehicle',score:0.75,status:'APPROVED',officer:'smc_officer',decided:mins(110),owner_note:'',camera:'Camera 3'},
+    {id:5,created:mins(200),plate:'MH 12 AB 1234',plate_conf:0.79,association:'same vehicle',score:0.55,status:'REJECTED',officer:'smc_officer',decided:mins(190),owner_note:'Not a spit - drinking water',camera:'Camera 1'},
+    {id:6,created:mins(300),plate:'GJ 01 CD 5678',plate_conf:0.93,association:'same vehicle',score:0.80,status:'APPROVED',officer:'smc_officer',decided:mins(290),owner_note:'',camera:'Camera 2'}
+  ];
+  DB.set('reports',reports);
+  const challans=[
+    {id:1,report_id:4,plate:'KA 05 MN 4321',amount:500,reason:'Spitting in a public place',created:mins(110),pay_token:'a1b2c3d4e5',paid:1,paid_at:mins(90),txn:'TXN-DEMO-001'},
+    {id:2,report_id:6,plate:'GJ 01 CD 5678',amount:500,reason:'Spitting in a public place',created:mins(290),pay_token:'f6g7h8i9j0',paid:0,paid_at:null,txn:null}
+  ];
+  DB.set('challans',challans);
+  DB.set('cameras',[
+    {id:1,name:'Camera 1',url:'http://192.168.1.20:8080/video',kind:'phone',created:mins(0)},
+    {id:2,name:'Camera 2',url:'http://192.168.1.21:8080/video',kind:'phone',created:mins(0)},
+    {id:3,name:'Camera 3',url:'0',kind:'laptop',created:mins(0)}
+  ]);
+  DB.set('nextReportId',7);
+  DB.set('nextChallanId',3);
+  DB.set('nextCamId',4);
+  DB.set('seeded',true);
+}
+seed();
+
+function getReports(){return DB.get('reports')||[];}
+function setReports(v){DB.set('reports',v);}
+function getChallans(){return DB.get('challans')||[];}
+function setChallans(v){DB.set('challans',v);}
+function getCameras(){return DB.get('cameras')||[];}
+function setCameras(v){DB.set('cameras',v);}
+
+let isOfficer=false;
+
+function renderNav(){
+  const nav=document.getElementById('nav');
+  let items=[];
+  if(isOfficer){items=[['#/','Dashboard'],['#/reports?status=PENDING','Pending'],['#/reports?status=APPROVED','Approved'],['#/reports?status=REJECTED','Rejected'],['#/challans','Challans'],['#/cameras','Cameras'],['#/stats','Statistics'],['#/owner','Owner check'],['#/logout','Logout']];}
+  else{items=[['#/','Home'],['#/about','About'],['#/owner','Owner check'],['#/login','Officer login']];}
+  const cur=(location.hash||'#/').split('?')[0];
+  nav.innerHTML='<div class="wrap">'+items.map(([h,l])=>'<a class="'+(cur===h.split('?')[0]?'on':'')+'" href="'+h+'">'+l+'</a>').join('')+'</div>';
+}
+function route(){const hash=location.hash||'#/';const path=hash.replace(/^#/,'')||'/';render(path);renderNav();}
+window.addEventListener('hashchange',route);
+const app=document.getElementById('app');
+function goto(p){location.hash='#'+p;}
+
+async function render(path){
+  const [p,qs]=path.split('?');
+  const q=new URLSearchParams(qs||'');
+  if(p==='/'||p==='')return isOfficer?viewDashboard():viewLanding();
+  if(p==='/login')return viewLogin(q);
+  if(p==='/logout'){setToken(null);isOfficer=false;goto('/');return;}
+  if(p==='/reports')return viewReports(q);
+  if(p.startsWith('/report/'))return viewReport(parseInt(p.split('/')[2]));
+  if(p==='/challans')return viewChallans();
+  if(p.startsWith('/pay/'))return viewPay(q,p.split('/')[2]);
+  if(p==='/cameras')return viewCameras();
+  if(p==='/stats')return viewStats();
+  if(p==='/owner')return viewOwner(q);
+  if(p==='/about')return viewAbout();
+  app.innerHTML='<div class="page"><div class="card"><h2>Not found</h2><p><a href="#/">Go home</a></p></div></div>';
+}
+
+(function init(){
+  const t=getToken();
+  if(t){try{isOfficer=true;}catch(e){setToken(null);isOfficer=false;}}
+  route();
+})();
+function requireOfficer(){if(!isOfficer){goto('/login');return false;}return true;}
+
+// Landing
+function viewLanding(){
+  app.innerHTML='<div class="page">'+
+    '<section class="hero"><div><span style="display:inline-block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#ffaa00;font-weight:700;margin-bottom:8px">Clean public places &middot; Officer approved</span>'+
+      '<h2>A camera that sees spitting. A challan that waits for an officer.</h2>'+
+      '<p>Smart Spit Reporter watches a public place with a camera. When it sees a spit, it saves the proof and sends a report. An officer checks the proof and approves the challan. The vehicle owner pays online by QR.</p>'+
+      '<div class="chips"><span class="chip">No face recognition</span><span class="chip">Officer approval needed</span><span class="chip">Clear plate or Unidentified</span><span class="chip">QR payment</span></div>'+
+      '<div class="hero-actions"><a class="btn btn-light" href="#/login">Officer login</a><a class="btn btn-outline" href="#/about">How it works</a></div></div>'+
+      '<div style="text-align:center"><div class="emblem" style="margin:0 auto 10px">&#128247;</div><b style="display:block;font-size:15px;color:#fff">Smart Spit Reporter</b><small style="color:#8aa4c8;font-size:12px">Camera &rarr; Proof &rarr; Officer &rarr; Challan</small></div>'+
+    '</section>'+
+    '<div class="card"><h3>Key features</h3><ul class="check">'+
+      '<li>Spit detection with face points, mouth shape, head still check and falling drop check</li>'+
+      '<li>Officer must approve before any challan is made</li>'+
+      '<li>Plate read from hit frames; unclear plate is Unidentified, never guessed</li>'+
+      '<li>Owner pays by UPI QR</li>'+
+      '<li>Telegram alert on approval</li>'+
+      '<li>No face recognition - face photo kept only as proof</li>'+
+      '<li>Multi camera: phone, CCTV, USB webcam, laptop</li>'+
+    '</ul></div>'+
+  '</div>';
+}
+
+// Login
+function viewLogin(q){
+  if(isOfficer){goto('/');return;}
+  app.innerHTML='<div class="page"><div class="login-card"><h1>Officer login</h1><p>Sign in to review reports and approve challans.</p>'+
+    '<div id="err" class="note err hidden"></div>'+
+    '<div class="form-row"><label>Username</label><input id="u" value="smc_officer"></div>'+
+    '<div class="form-row"><label>Password</label><input id="pw" type="password" value="Smc@Spit#2026"></div>'+
+    '<button id="btn">Sign in</button></div></div>';
+  document.getElementById('btn').onclick=()=>{
+    const u=document.getElementById('u').value.trim();
+    const pw=document.getElementById('pw').value;
+    const err=document.getElementById('err');
+    err.classList.add('hidden');
+    if(u==='smc_officer'&&pw==='Smc@Spit#2026'){
+      setToken(uid());isOfficer=true;goto('/');
+    }else{err.textContent='Invalid credentials.';err.classList.remove('hidden');}
+  };
+}
+
+// Dashboard
+async function viewDashboard(){
+  if(!requireOfficer())return;
+  const reports=getReports();
+  const challans=getChallans();
+  const cameras=getCameras();
+  const counts={PENDING:0,APPROVED:0,REJECTED:0};
+  reports.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+  const pendingRows=reports.filter(r=>r.status==='PENDING').sort((a,b)=>b.id-a.id).slice(0,4);
+  const recent=challans.slice().sort((a,b)=>b.id-a.id).slice(0,6);
+  const fineTotal=challans.reduce((a,c)=>a+c.amount,0);
+  const paidTotal=challans.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
+  const paidCount=challans.filter(c=>c.paid).length;
+  // top plates
+  const plateMap={};
+  challans.forEach(c=>{if(c.plate!=='Unidentified')plateMap[c.plate]=(plateMap[c.plate]||0)+1;});
+  const topPlates=Object.entries(plateMap).map(([plate,n])=>({plate,n})).sort((a,b)=>b.n-a.n).slice(0,5);
+
+  const statsBody='<div class="stats">'+
+    '<div class="stat warn"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+    '<div class="stat ok"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+    '<div class="stat bad"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+    '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
+  '</div>'+
+  '<div class="stats">'+
+    '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
+    '<div class="stat ok"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Paid ('+paidCount+')</div></div>'+
+    '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
+    '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
+  '</div>';
+  const pendingBody=pendingRows.length?'<table><thead><tr><th>#</th><th>Plate</th><th>Score</th><th>Camera</th><th></th></tr></thead><tbody>'+
+    pendingRows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
+    '</tbody></table>':'<p class="muted">No pending reports.</p>';
+  const recentBody=recent.length?'<table><thead><tr><th>#</th><th>Plate</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+
+    recent.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>').join('')+
+    '</tbody></table>':'<p class="muted">No challans yet.</p>';
+  const topBody=topPlates.length?'<table><thead><tr><th>Plate</th><th>Challans</th></tr></thead><tbody>'+
+    topPlates.map(x=>'<tr><td>'+esc(x.plate)+'</td><td>'+x.n+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No data.</p>';
+  const quickBody='<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+    '<a class="btn btn-light" href="#/reports?status=PENDING" style="background:#00d4ff;color:#07101f">Pending reports</a>'+
+    '<a class="btn btn-light" href="#/challans" style="background:#00d4ff;color:#07101f">Challans</a>'+
+    '<a class="btn btn-light" href="#/cameras" style="background:#00d4ff;color:#07101f">Cameras</a>'+
+    '<a class="btn btn-light" href="#/owner" style="background:#00d4ff;color:#07101f">Owner check</a>'+
+  '</div>';
+  app.innerHTML='<div class="page">'+
+    sec('Summary',statsBody)+
+    sec('Pending reports',pendingBody)+
+    sec('Recent challans',recentBody)+
+    sec('Top plates',topBody)+
+    sec('Quick links',quickBody)+
+  '</div>';
+}
+
+// Reports
+function viewReports(q){
+  if(!requireOfficer())return;
+  const status=(q.get('status')||'ALL').toUpperCase();
+  const search=(q.get('q')||'').trim();
+  let rows=getReports().slice();
+  if(status!=='ALL')rows=rows.filter(r=>r.status===status);
+  if(search){const s=search.toUpperCase();rows=rows.filter(r=>String(r.id)===search||r.plate.toUpperCase().includes(s));}
+  rows.sort((a,b)=>b.id-a.id);
+  const tabs=['ALL','PENDING','APPROVED','REJECTED'];
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Reports'+(status!=='ALL'?' &middot; '+status:'')+'</h2></div>'+
+    '<div class="toolbar">'+tabs.map(t=>'<a class="btn '+(t===status?'':'secondary')+'" href="#/reports?status='+t+(search?'&q='+encodeURIComponent(search):'')+'" style="padding:6px 12px;font-size:13px">'+(t==='ALL'?'All':t.charAt(0)+t.slice(1).toLowerCase())+'</a>').join('')+
+      '<form id="sf" style="display:flex;gap:8px;flex:1;min-width:200px"><input id="si" placeholder="Plate or report id" value="'+esc(search)+'"><button type="submit" style="padding:6px 12px">Search</button></form></div>'+
+    (rows.length?'<table><thead><tr><th>#</th><th>Created</th><th>Plate</th><th>Score</th><th>Status</th><th>Camera</th><th></th></tr></thead><tbody>'+
+      rows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created)+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+statusBadge(r.status)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
+      '</tbody></table>':'<div class="card"><p class="muted">No reports found.</p></div>')+
+  '</div>';
+  document.getElementById('sf').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('si').value.trim();goto('/reports?status='+status+(v?'&q='+encodeURIComponent(v):''));};
+}
+
+// Report detail
+function viewReport(id){
+  if(!requireOfficer())return;
+  const reports=getReports();
+  const r=reports.find(x=>x.id===id);
+  if(!r){app.innerHTML='<div class="page"><div class="card"><p class="note err">Not found.</p></div></div>';return;}
+  const challans=getChallans();
+  const challan=challans.find(c=>c.report_id===id)||null;
+  const owner=VEHICLES[r.plate]||null;
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Report #'+r.id+'</h2><a href="#/reports?status=ALL" class="btn secondary" style="padding:6px 12px;font-size:13px">Back</a></div>'+
+    '<div class="card"><table>'+
+      '<tr><th>Created</th><td>'+esc(r.created)+'</td></tr>'+
+      '<tr><th>Plate</th><td>'+esc(r.plate)+' '+(r.plate_conf?'('+Number(r.plate_conf).toFixed(2)+')':'')+'</td></tr>'+
+      '<tr><th>Association</th><td>'+esc(r.association)+'</td></tr>'+
+      '<tr><th>Score</th><td>'+Number(r.score).toFixed(2)+'</td></tr>'+
+      '<tr><th>Camera</th><td>'+esc(r.camera)+'</td></tr>'+
+      '<tr><th>Status</th><td>'+statusBadge(r.status)+'</td></tr>'+
+      (r.officer?'<tr><th>Officer</th><td>'+esc(r.officer)+'</td></tr>':'')+
+      (r.decided?'<tr><th>Decided</th><td>'+esc(r.decided)+'</td></tr>':'')+
+      (r.owner_note?'<tr><th>Note</th><td>'+esc(r.owner_note)+'</td></tr>':'')+
+    '</table></div>'+
+    '<div class="card"><h3>Proof</h3><p class="muted">Photo and video proof appear here on the real system. This portal shows report data.</p></div>'+
+    (owner?'<div class="card"><h3>Owner record</h3><table>'+
+      '<tr><th>Name</th><td>'+esc(owner.name)+'</td></tr>'+
+      '<tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr>'+
+      '<tr><th>City</th><td>'+esc(owner.city)+'</td></tr>'+
+      '<tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr>'+
+    '</table></div>':'')+
+    (r.status==='PENDING'?'<div class="card"><h3>Decision</h3><p>Approve to create a challan. Reject to delete the video.</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        '<button class="success" id="appr">Approve</button>'+
+        '<button class="danger" id="rej">Reject</button>'+
+      '</div></div>':'')+
+    (challan?'<div class="card"><h3>Challan created</h3><p>CH-'+String(challan.id).padStart(4,'0')+' &middot; '+fmt(challan.amount)+' &middot; '+(challan.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</p>'+
+      '<a class="btn btn-light" href="#/pay/'+challan.pay_token+'" style="background:#00d4ff;color:#07101f;margin-top:8px;display:inline-block">Open payment page</a></div>':'')+
+  '</div>';
+  const aBtn=document.getElementById('appr');
+  if(aBtn)aBtn.onclick=()=>{
+    const decided=now();
+    const reps=getReports();
+    const idx=reps.findIndex(x=>x.id===id);
+    reps[idx].status='APPROVED';reps[idx].officer='smc_officer';reps[idx].decided=decided;
+    setReports(reps);
+    const tok=Math.random().toString(36).slice(2,12);
+    const challans=getChallans();
+    const nid=DB.get('nextChallanId')||1;
+    challans.push({id:nid,report_id:id,plate:r.plate,amount:500,reason:'Spitting in a public place',created:decided,pay_token:tok,paid:0,paid_at:null,txn:null});
+    setChallans(challans);DB.set('nextChallanId',nid+1);
+    alert('Approved. Challan created.');viewReport(id);
+  };
+  const rBtn=document.getElementById('rej');
+  if(rBtn)rBtn.onclick=()=>{
+    const note=prompt('Reason for rejection (optional):')||'';
+    const decided=now();
+    const reps=getReports();
+    const idx=reps.findIndex(x=>x.id===id);
+    reps[idx].status='REJECTED';reps[idx].officer='smc_officer';reps[idx].decided=decided;reps[idx].owner_note=note;
+    setReports(reps);
+    alert('Rejected.');viewReport(id);
+  };
+}
+
+// Challans
+function viewChallans(){
+  if(!requireOfficer())return;
+  const rows=getChallans().slice().sort((a,b)=>b.id-a.id);
+  const paidCount=rows.filter(c=>c.paid).length;
+  const paidAmt=rows.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
+  const unpaidAmt=rows.filter(c=>!c.paid).reduce((a,c)=>a+c.amount,0);
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Challans</h2></div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="num">'+rows.length+'</div><div class="lbl">Total</div></div>'+
+      '<div class="stat ok"><div class="num">'+paidCount+'</div><div class="lbl">Paid</div></div>'+
+      '<div class="stat ok"><div class="num">'+fmt(paidAmt)+'</div><div class="lbl">Collected</div></div>'+
+      '<div class="stat warn"><div class="num">'+fmt(unpaidAmt)+'</div><div class="lbl">Pending</div></div>'+
+    '</div>'+
+    (rows.length?'<table><thead><tr><th>Challan</th><th>Report</th><th>Plate</th><th>Amount</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>'+
+      rows.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+c.report_id+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+esc(c.created)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay link</a></td></tr>').join('')+
+      '</tbody></table>':'<div class="card"><p class="muted">No challans yet.</p></div>')+
+  '</div>';
+}
+
+// Payment
+function viewPay(q,token){
+  const challans=getChallans();
+  const c=challans.find(x=>x.pay_token===token);
+  if(!c){app.innerHTML='<div class="page"><div class="card"><p class="note err">Not found.</p></div></div>';return;}
+  const owner=VEHICLES[c.plate]||null;
+  app.innerHTML='<div class="page">'+
+    '<div class="center" style="margin:8px 0"><span class="pay-tag test">TEST MODE</span></div>'+
+    '<div class="challan">'+
+      '<div class="challan-head"><div><div class="challan-label">Smart Spit Reporter &middot; E-Challan</div><div class="challan-serial">CH-'+String(c.id).padStart(4,'0')+'</div></div><div class="challan-amount">'+fmt(c.amount)+'</div></div>'+
+      '<div class="challan-body"><table>'+
+        '<tr><th>Plate</th><td>'+esc(c.plate)+'</td></tr>'+
+        '<tr><th>Reason</th><td>'+esc(c.reason)+'</td></tr>'+
+        '<tr><th>Issued</th><td>'+esc(c.created)+'</td></tr>'+
+        '<tr><th>Status</th><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>'+
+        (owner?'<tr><th>Owner</th><td>'+esc(owner.name)+' &middot; '+esc(owner.city)+'</td></tr>':'')+
+        (c.paid?'<tr><th>Paid at</th><td>'+esc(c.paid_at)+'</td></tr><tr><th>TXN</th><td>'+esc(c.txn)+'</td></tr>':'')+
+      '</table>'+
+      (c.paid?'<p class="note ok" style="margin-top:12px">Payment received. Thank you.</p>':
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px">'+
+          '<div class="pay-qr" id="qr"></div>'+
+          '<p class="muted">Scan the QR with any UPI app, or press Pay below (test mode - no real money).</p>'+
+          '<button class="success" id="paybtn">Pay now (TEST MODE)</button>'+
+        '</div>')+
+      '</div>'+
+      '<div class="challan-foot">This is a test page. It does not take real money.</div>'+
+    '</div>'+
+  '</div>';
+  const qr=document.getElementById('qr');
+  if(qr){
+    const canvas=document.createElement('canvas');canvas.width=154;canvas.height=154;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,154,154);
+    ctx.fillStyle='#000';
+    function finder(x,y){ctx.fillRect(x,y,42,42);ctx.fillStyle='#fff';ctx.fillRect(x+6,y+6,30,30);ctx.fillStyle='#000';ctx.fillRect(x+12,y+12,18,18);}
+    finder(8,8);finder(104,8);finder(8,104);
+    let seed=0;for(let i=0;i<token.length;i++)seed+=token.charCodeAt(i);
+    for(let y=0;y<154;y+=7)for(let x=0;x<154;x+=7){
+      if((x<56&&y<56)||(x>=98&&y<56)||(x<56&&y>=98))continue;
+      if(((seed*x*31+y*17)%7)<3)ctx.fillRect(x+1,y+1,5,5);
+    }
+    ctx.fillStyle='#0b4f9c';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('PAY',77,80);
+    qr.appendChild(canvas);
+  }
+  const pb=document.getElementById('paybtn');
+  if(pb)pb.onclick=()=>{
+    const challans=getChallans();
+    const idx=challans.findIndex(x=>x.pay_token===token);
+    const paidAt=now();
+    const txn='TXN-'+Math.floor(Math.random()*900000+100000);
+    challans[idx].paid=1;challans[idx].paid_at=paidAt;challans[idx].txn=txn;
+    setChallans(challans);
+    alert('Payment recorded (test mode).');viewPay(q,token);
+  };
+}
+
+// Cameras
+function viewCameras(){
+  if(!requireOfficer())return;
+  const rows=getCameras();
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Cameras</h2></div>'+
+    '<div class="card"><h3>Add a camera</h3><p class="muted">Phone, CCTV, USB webcam or laptop camera. Type 0 for laptop webcam.</p>'+
+      '<div class="grid grid-3">'+
+        '<div class="form-row"><label>Name</label><input id="cn" placeholder="Camera 1"></div>'+
+        '<div class="form-row"><label>Address / number</label><input id="cu" placeholder="http://192.168.1.20:8080 or 0"></div>'+
+        '<div class="form-row"><label>Type</label><select id="ck"><option value="phone">Phone</option><option value="cctv">CCTV</option><option value="usb">USB webcam</option><option value="laptop">Laptop</option></select></div>'+
+      '</div>'+
+      '<button id="addcam">Connect camera</button>'+
+    '</div>'+
+    '<div id="camgrid"></div>'+
+  '</div>';
+  renderCamGrid(rows);
+  document.getElementById('addcam').onclick=()=>{
+    const name=document.getElementById('cn').value.trim();
+    const url=document.getElementById('cu').value.trim();
+    const kind=document.getElementById('ck').value;
+    if(!name||!url){alert('Enter name and address.');return;}
+    const cams=getCameras();
+    const nid=DB.get('nextCamId')||1;
+    cams.push({id:nid,name,url,kind,created:now()});
+    setCameras(cams);DB.set('nextCamId',nid+1);
+    viewCameras();
+  };
+}
+function renderCamGrid(rows){
+  const g=document.getElementById('camgrid');if(!g)return;
+  g.innerHTML=(rows||[]).map(c=>'<div class="card" style="margin:0"><h3>'+esc(c.name)+'</h3><p class="muted" style="word-break:break-all">'+esc(c.url)+'</p>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="badge warn">'+esc(c.kind)+'</span>'+
+    '<button class="danger" style="padding:4px 8px;font-size:12px" onclick="removeCam('+c.id+')">Remove</button></div></div>').join('');
+}
+function removeCam(id){const cams=getCameras().filter(c=>c.id!==id);setCameras(cams);viewCameras();}
+
+// Stats
+function viewStats(){
+  if(!requireOfficer())return;
+  const reports=getReports();
+  const challans=getChallans();
+  const cameras=getCameras();
+  const counts={PENDING:0,APPROVED:0,REJECTED:0};
+  reports.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+  const fineTotal=challans.reduce((a,c)=>a+c.amount,0);
+  const paidTotal=challans.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
+  const paidCount=challans.filter(c=>c.paid).length;
+  const byCamera={};
+  reports.forEach(r=>{byCamera[r.camera]=(byCamera[r.camera]||0)+1;});
+  const byArr=Object.entries(byCamera).map(([camera,n])=>({camera,n}));
+  const maxC=Math.max(1,...byArr.map(x=>x.n));
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Statistics</h2></div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
+      '<div class="stat warn"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+      '<div class="stat ok"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+      '<div class="stat bad"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+    '</div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
+      '<div class="stat ok"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Collected</div></div>'+
+      '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
+      '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
+    '</div>'+
+    '<div class="card"><h3>Reports by camera</h3>'+
+      byArr.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:#b8cce8"><span>'+esc(x.camera)+'</span><div style="background:#1e3a5f;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#00d4ff;border-radius:999px;width:'+Math.round(x.n/maxC*100)+'%"></span></div><span>'+x.n+'</span></div>').join('')+
+    '</div>'+
+    '<div class="card"><h3>Approval rate</h3>'+
+      '<div style="background:#1e3a5f;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#00d4ff;border-radius:999px;width:'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'%"></span></div>'+
+      '<p class="muted">'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'% of reports approved.</p></div>'+
+  '</div>';
+}
+
+// Owner check
+function viewOwner(q){
+  const plate=(q.get('plate')||'').trim();
+  let result='';
+  if(plate){
+    const challans=getChallans().filter(c=>c.plate.toUpperCase()===plate.toUpperCase());
+    const owner=VEHICLES[plate.toUpperCase()]||null;
+    result='<div class="card"><h3>Result for '+esc(plate)+'</h3>'+
+      (owner?'<table><tr><th>Name</th><td>'+esc(owner.name)+'</td></tr><tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr><tr><th>City</th><td>'+esc(owner.city)+'</td></tr><tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr></table>':
+        '<p class="note err">No owner record found for this plate.</p>')+
+      (challans.length?'<h3 style="margin-top:12px">Challans</h3><table><thead><tr><th>Challan</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>'+
+        challans.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay</a></td></tr>').join('')+'</tbody></table>':
+        '<p class="muted" style="margin-top:8px">No challans for this plate.</p>')+
+      '</div>';
+  }
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>Owner check</h2></div>'+
+    '<div class="card"><p>Enter a number plate to see the owner record and any challans.</p>'+
+      '<form id="of" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        '<input id="op" placeholder="MH 12 AB 1234" value="'+esc(plate)+'" style="flex:1;min-width:200px">'+
+        '<button type="submit">Check</button>'+
+      '</form></div>'+
+    result+
+    '<div class="card"><h3>Sample plates</h3><p class="muted">MH 12 AB 1234 &middot; DL 8C AB 9999 &middot; KA 05 MN 4321 &middot; GJ 01 CD 5678</p></div>'+
+  '</div>';
+  document.getElementById('of').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('op').value.trim();goto('/owner?plate='+encodeURIComponent(v));};
+}
+
+// About
+function viewAbout(){
+  app.innerHTML='<div class="page">'+
+    '<div class="page-title"><h2>How it works</h2></div>'+
+    '<div class="card"><p>The system is simple and safe. The camera only reports. An officer makes the decision. No challan is made without approval.</p>'+
+      '<ol><li><b>Camera watches</b> - checks each frame for a spit.</li>'+
+      '<li><b>Proof is saved</b> - short clip, photos, face crop.</li>'+
+      '<li><b>Officer checks</b> - reviews proof, approves or rejects.</li>'+
+      '<li><b>Challan and payment</b> - challan with plate and QR. Telegram alert.</li></ol></div>'+
+    '<div class="card"><h3>Rules</h3><ul class="check">'+
+      '<li>No face recognition.</li><li>Officer approval always needed.</li>'+
+      '<li>Unclear plate is "Unidentified". Never guessed.</li>'+
+      '<li>Spitter may be passenger, not owner.</li>'+
+    '</ul></div>'+
+  '</div>';
+}
+
+route();
+</script>
+</body>
+</html>
