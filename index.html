@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b2d5c">
-<title>Smart Spit Reporter — Portal</title>
+<title>Smart Spit Reporter — Live Portal</title>
+<meta name="description" content="Smart Spit Reporter live portal: camera-based spit detection, officer-approved e-challans and QR payment.">
 <style>
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -20,7 +21,8 @@ img { max-width: 100%; display: block; }
 .gov-top .wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding-top: 7px; padding-bottom: 7px; }
 .gov-head { background: linear-gradient(135deg, #0b2d5c 0%, #123b73 50%, #0a2447 100%); border-bottom: 4px solid #e07b00; box-shadow: 0 6px 24px rgba(11,45,92,.35); }
 .gov-head .wrap { display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
-.emblem { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f5c451; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; font-size: 22px; flex: 0 0 auto; }
+.emblem { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f5c451; background: rgba(255,255,255,.08); padding: 2px; overflow: hidden; flex: 0 0 auto; }
+.emblem img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
 .gov-head h1 { margin: 0; color: #fff; font-size: 20px; letter-spacing: .3px; }
 .gov-head .sub { margin-top: 3px; color: #cfe0f5; font-size: 11px; letter-spacing: 1px; }
 .tricolor { height: 3px; background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%); }
@@ -49,7 +51,6 @@ p { color: #33424d; line-height: 1.55; }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
 .grid-2 { grid-template-columns: 1.1fr .9fr; }
-.cam-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
 .stat { background: #fff; border: 1px solid #d6dee8; border-left: 5px solid #0b4f9c; border-radius: 8px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(16,38,60,.10); }
 .stat .num { font-size: 24px; font-weight: 800; color: #0b2545; }
@@ -130,17 +131,17 @@ label { color: #1f2d36; font-size: 13px; font-weight: 600; }
 
 <div class="gov-top">
   <div class="wrap">
-    <span>Bharat Sarkar &middot; Public Sanitation</span>
+    <span>&#2349;&#2366;&#2352;&#2340; &#2360;&#2352;&#2325;&#2366;&#2352; &middot; Public Sanitation</span>
     <span>Department of Urban Sanitation</span>
   </div>
 </div>
 
 <header class="gov-head">
   <div class="wrap">
-    <div class="emblem">&#128247;</div>
+    <div class="emblem"><img src="/logo.png" alt="Smart Spit Reporter logo"></div>
     <div>
       <h1>Smart Spit Reporter</h1>
-      <div class="sub">PUBLIC SANITATION ENFORCEMENT PORTAL</div>
+      <div class="sub">PUBLIC SANITATION ENFORCEMENT PORTAL &middot; LIVE</div>
     </div>
   </div>
 </header>
@@ -155,112 +156,117 @@ label { color: #1f2d36; font-size: 13px; font-weight: 600; }
     <span>&copy; 2026 Smart Spit Reporter &middot; Officer-approved challans only.</span>
     <span><a href="#/">Top</a></span>
   </div>
-  <div class="wrap disclaimer">Offline portal. Real data stored in this browser. Not an official Government of India website.</div>
+  <div class="wrap disclaimer">Live portal on a permanent public server. Real data, not a demo. This is not an official Government of India website.</div>
 </footer>
 
 <script>
-const TOKEN_KEY='ssr_officer_token';
-function getToken(){return localStorage.getItem(TOKEN_KEY);}
-function setToken(t){if(t)localStorage.setItem(TOKEN_KEY,t);else localStorage.removeItem(TOKEN_KEY);}
-function uid(){return 't'+Math.random().toString(36).slice(2,10);}
-function now(){const d=new Date();return d.toISOString().slice(0,19).replace('T',' ');}
-function mins(m){const d=new Date(Date.now()-m*60000);return d.toISOString().slice(0,19).replace('T',' ');}
-function fmt(n){return 'Rs. '+Number(n).toLocaleString('en-IN');}
-function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function statusBadge(s){if(s==='APPROVED')return '<span class="badge ok">APPROVED</span>';if(s==='REJECTED')return '<span class="badge bad">REJECTED</span>';return '<span class="badge warn">PENDING</span>';}
-function sec(title,body,open){return '<details class="sec"'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="sec-body">'+body+'</div></details>';}
-
-const VEHICLES={'MH 12 AB 1234':{name:'Ramesh Patil',vehicle:'Maruti Swift',city:'Mumbai',contact:'98200 11111'},'DL 8C AB 9999':{name:'Anita Verma',vehicle:'Honda Activa',city:'Delhi',contact:'98100 22222'},'KA 05 MN 4321':{name:'Rajesh Kumar',vehicle:'Tata Nexon',city:'Bengaluru',contact:'98765 33333'},'GJ 01 CD 5678':{name:'Priya Sharma',vehicle:'Hyundai i20',city:'Ahmedabad',contact:'91234 44444'}};
-
-const DB={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
-function seed(){
-  if(DB.get('seeded'))return;
-  const reports=[
-    {id:1,created:mins(12),plate:'MH 12 AB 1234',plate_conf:0.91,association:'same vehicle',score:0.72,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 1'},
-    {id:2,created:mins(35),plate:'DL 8C AB 9999',plate_conf:0.84,association:'same vehicle',score:0.68,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 2'},
-    {id:3,created:mins(50),plate:'Unidentified',plate_conf:0,association:'no plate read - person may be on foot',score:0.61,status:'PENDING',officer:null,decided:null,owner_note:'',camera:'Camera 1'},
-    {id:4,created:mins(120),plate:'KA 05 MN 4321',plate_conf:0.88,association:'same vehicle',score:0.75,status:'APPROVED',officer:'smc_officer',decided:mins(110),owner_note:'',camera:'Camera 3'},
-    {id:5,created:mins(200),plate:'MH 12 AB 1234',plate_conf:0.79,association:'same vehicle',score:0.55,status:'REJECTED',officer:'smc_officer',decided:mins(190),owner_note:'Not a spit - drinking water',camera:'Camera 1'},
-    {id:6,created:mins(300),plate:'GJ 01 CD 5678',plate_conf:0.93,association:'same vehicle',score:0.80,status:'APPROVED',officer:'smc_officer',decided:mins(290),owner_note:'',camera:'Camera 2'}
-  ];
-  DB.set('reports',reports);
-  const challans=[
-    {id:1,report_id:4,plate:'KA 05 MN 4321',amount:500,reason:'Spitting in a public place',created:mins(110),pay_token:'a1b2c3d4e5',paid:1,paid_at:mins(90),txn:'TXN-DEMO-001'},
-    {id:2,report_id:6,plate:'GJ 01 CD 5678',amount:500,reason:'Spitting in a public place',created:mins(290),pay_token:'f6g7h8i9j0',paid:0,paid_at:null,txn:null}
-  ];
-  DB.set('challans',challans);
-  DB.set('cameras',[
-    {id:1,name:'Camera 1',url:'http://192.168.1.20:8080/video',kind:'phone',created:mins(0)},
-    {id:2,name:'Camera 2',url:'http://192.168.1.21:8080/video',kind:'phone',created:mins(0)},
-    {id:3,name:'Camera 3',url:'0',kind:'laptop',created:mins(0)}
-  ]);
-  DB.set('nextReportId',7);
-  DB.set('nextChallanId',3);
-  DB.set('nextCamId',4);
-  DB.set('seeded',true);
+const TOKEN_KEY = 'ssr_officer_token';
+function getToken(){ return localStorage.getItem(TOKEN_KEY); }
+function setToken(t){ if(t) localStorage.setItem(TOKEN_KEY,t); else localStorage.removeItem(TOKEN_KEY); }
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { ...(opts.headers || {}) };
+  const t = getToken();
+  if (t) headers['Authorization'] = 'Bearer ' + t;
+  if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, { ...opts, headers });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { data = text; }
+  if (!res.ok) throw new Error((data && data.error) || res.statusText);
+  return data;
 }
-seed();
-
-function getReports(){return DB.get('reports')||[];}
-function setReports(v){DB.set('reports',v);}
-function getChallans(){return DB.get('challans')||[];}
-function setChallans(v){DB.set('challans',v);}
-function getCameras(){return DB.get('cameras')||[];}
-function setCameras(v){DB.set('cameras',v);}
-
-let isOfficer=false;
-
-function renderNav(){
-  const nav=document.getElementById('nav');
-  let items=[];
-  if(isOfficer){items=[['#/','Dashboard'],['#/reports?status=PENDING','Pending'],['#/reports?status=APPROVED','Approved'],['#/reports?status=REJECTED','Rejected'],['#/challans','Challans'],['#/cameras','Cameras'],['#/stats','Statistics'],['#/owner','Owner check'],['#/logout','Logout']];}
-  else{items=[['#/','Home'],['#/about','About'],['#/owner','Owner check'],['#/login','Officer login']];}
-  const cur=(location.hash||'#/').split('?')[0];
-  nav.innerHTML='<div class="wrap">'+items.map(([h,l])=>'<a class="'+(cur===h.split('?')[0]?'on':'')+'" href="'+h+'">'+l+'</a>').join('')+'</div>';
+function fmt(n){ return 'Rs. ' + Number(n).toLocaleString('en-IN'); }
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sec(title, body, open) {
+  return '<details class="sec"'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="sec-body">'+body+'</div></details>';
 }
-function route(){const hash=location.hash||'#/';const path=hash.replace(/^#/,'')||'/';render(path);renderNav();}
-window.addEventListener('hashchange',route);
-const app=document.getElementById('app');
-function goto(p){location.hash='#'+p;}
-
-async function render(path){
-  const [p,qs]=path.split('?');
-  const q=new URLSearchParams(qs||'');
-  if(p==='/'||p==='')return isOfficer?viewDashboard():viewLanding();
-  if(p==='/login')return viewLogin(q);
-  if(p==='/logout'){setToken(null);isOfficer=false;goto('/');return;}
-  if(p==='/reports')return viewReports(q);
-  if(p.startsWith('/report/'))return viewReport(parseInt(p.split('/')[2]));
-  if(p==='/challans')return viewChallans();
-  if(p.startsWith('/pay/'))return viewPay(q,p.split('/')[2]);
-  if(p==='/cameras')return viewCameras();
-  if(p==='/stats')return viewStats();
-  if(p==='/owner')return viewOwner(q);
-  if(p==='/about')return viewAbout();
-  app.innerHTML='<div class="page"><div class="card"><h2>Not found</h2><p><a href="#/">Go home</a></p></div></div>';
+function statusBadge(s){
+  if(s==='APPROVED') return '<span class="badge ok">APPROVED</span>';
+  if(s==='REJECTED') return '<span class="badge bad">REJECTED</span>';
+  return '<span class="badge warn">PENDING</span>';
 }
 
-(function init(){
-  const t=getToken();
-  if(t)isOfficer=true;
+let isOfficer = false;
+
+function renderNav() {
+  const nav = document.getElementById('nav');
+  let items = [];
+  if (isOfficer) {
+    items = [['#/','Dashboard'],['#/reports?status=PENDING','Pending'],['#/reports?status=APPROVED','Approved'],['#/reports?status=REJECTED','Rejected'],['#/challans','Challans'],['#/cameras','Cameras'],['#/stats','Statistics'],['#/owner','Owner check'],['#/logout','Logout']];
+  } else {
+    items = [['#/','Home'],['#/about','About'],['#/owner','Owner check'],['#/login','Officer login']];
+  }
+  const cur = (location.hash||'#/').split('?')[0];
+  nav.innerHTML = '<div class="wrap">' + items.map(([h,l]) =>
+    '<a class="'+(cur===h.split('?')[0]?'on':'')+'" href="'+h+'">'+l+'</a>').join('') + '</div>';
+}
+
+function route() {
+  const hash = location.hash || '#/';
+  const path = hash.replace(/^#/,'') || '/';
+  render(path);
+  renderNav();
+}
+window.addEventListener('hashchange', route);
+
+const app = document.getElementById('app');
+function goto(p){ location.hash = '#'+p; }
+
+async function render(path) {
+  const [p, qs] = path.split('?');
+  const q = new URLSearchParams(qs||'');
+  if (p === '/' || p === '') return isOfficer ? viewDashboard() : viewLanding();
+  if (p === '/login') return viewLogin(q);
+  if (p === '/logout') { setToken(null); isOfficer=false; goto('/'); return; }
+  if (p === '/reports') return viewReports(q);
+  if (p.startsWith('/report/')) return viewReport(parseInt(p.split('/')[2]));
+  if (p === '/challans') return viewChallans();
+  if (p.startsWith('/pay/')) return viewPay(q, p.split('/')[2]);
+  if (p === '/cameras') return viewCameras();
+  if (p === '/stats') return viewStats();
+  if (p === '/owner') return viewOwner(q);
+  if (p === '/about') return viewAbout();
+  app.innerHTML = '<div class="page"><div class="card"><h2>Not found</h2><p><a href="#/">Go home</a></p></div></div>';
+}
+
+// verify token on load
+(async function init() {
+  const t = getToken();
+  if (t) {
+    try { await api('/api/stats'); isOfficer = true; } catch(e){ setToken(null); isOfficer = false; }
+  }
   route();
 })();
-function requireOfficer(){if(!isOfficer){goto('/login');return false;}return true;}
 
-function viewLanding(){
-  app.innerHTML='<div class="page">'+
-    '<section class="hero"><div><span style="display:inline-block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#ffd98a;font-weight:700;margin-bottom:8px">Clean public places &middot; Officer approved</span>'+
+function requireOfficer() {
+  if (!isOfficer) { goto('/login'); return false; }
+  return true;
+}
+
+// ---------- Landing ----------
+function viewLanding() {
+  app.innerHTML = '<div class="page">'+
+    '<section class="hero"><div><span style="display:inline-block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#ffd98a;font-weight:700;margin-bottom:8px">Clean public places &middot; Officer approved &middot; Live</span>'+
       '<h2>A camera that sees spitting. A challan that waits for an officer.</h2>'+
       '<p>Smart Spit Reporter watches a public place with a camera. When it sees a spit, it saves the proof and sends a report. An officer checks the proof and approves the challan. The vehicle owner pays online by QR.</p>'+
       '<div class="chips"><span class="chip">No face recognition</span><span class="chip">Officer approval needed</span><span class="chip">Clear plate or Unidentified</span><span class="chip">QR payment</span></div>'+
-      '<div class="hero-actions"><a class="btn btn-light" href="#/login">Officer login</a><a class="btn btn-outline" href="#/about">How it works</a></div></div>'+
-      '<div style="text-align:center"><div class="emblem" style="margin:0 auto 10px">&#128247;</div><b style="display:block;font-size:15px;color:#fff">Smart Spit Reporter</b><small style="color:#cfe0f5;font-size:12px">Camera &rarr; Proof &rarr; Officer &rarr; Challan</small></div>'+
+      '<div class="hero-actions"><a class="btn btn-light" href="#/login">Officer login</a><a class="btn btn-outline" href="#/about">How it works</a><a class="btn btn-primary" href="/SmartSpitReporter.apk" download>Download APK</a></div></div>'+
+      '<div style="text-align:center"><img src="/logo.png" alt="Logo" style="width:120px;margin:0 auto 10px;border-radius:50%;background:#fff;padding:6px"><b style="display:block;font-size:15px;color:#fff">Smart Spit Reporter</b><small style="color:#cfe0f5;font-size:12px">Camera &rarr; Proof &rarr; Officer &rarr; Challan</small></div>'+
     '</section>'+
+    '<div class="card"><h3>Live portal preview</h3><p class="muted">Officer dashboard with reports, challans, cameras and statistics.</p>'+
+      '<img src="/portal-preview.png" alt="Portal preview" style="width:100%;border:1px solid #d6dee8;border-radius:6px;margin-top:10px"></div>'+
+    '<div class="card"><h3>Try the live portal</h3><p>Sign in as officer to review reports, approve or reject them, and see challans and QR payment. Or check a challan as owner.</p>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+
+        '<a class="btn btn-light" href="#/login" style="background:#0b4f9c;color:#fff">Officer login</a>'+
+        '<a class="btn btn-light" href="#/owner" style="background:#0b4f9c;color:#fff">Owner check</a>'+
+      '</div>'+
+      '<p class="muted" style="margin-top:10px">Officer login: smc_officer / Smc@Spit#2026</p></div>'+
     '<div class="card"><h3>Key features</h3><ul class="check">'+
       '<li>Spit detection with face points, mouth shape, head still check and falling drop check</li>'+
       '<li>Officer must approve before any challan is made</li>'+
       '<li>Plate read from hit frames; unclear plate is Unidentified, never guessed</li>'+
-      '<li>Owner pays by UPI QR</li>'+
+      '<li>Owner pays by UPI QR (test mode)</li>'+
       '<li>Telegram alert on approval</li>'+
       '<li>No face recognition - face photo kept only as proof</li>'+
       '<li>Multi camera: phone, CCTV, USB webcam, laptop</li>'+
@@ -268,319 +274,346 @@ function viewLanding(){
   '</div>';
 }
 
-function viewLogin(q){
-  if(isOfficer){goto('/');return;}
-  app.innerHTML='<div class="page"><div class="login-card"><h1>Officer login</h1><p>Sign in to review reports and approve challans.</p>'+
+// ---------- Login ----------
+function viewLogin(q) {
+  if (isOfficer) { goto('/'); return; }
+  app.innerHTML = '<div class="page"><div class="login-card"><h1>Officer login</h1><p>Sign in to review reports and approve challans.</p>'+
     '<div id="err" class="note err hidden"></div>'+
     '<div class="form-row"><label>Username</label><input id="u" value="smc_officer"></div>'+
     '<div class="form-row"><label>Password</label><input id="pw" type="password" value="Smc@Spit#2026"></div>'+
     '<button id="btn">Sign in</button></div></div>';
-  document.getElementById('btn').onclick=()=>{
-    const u=document.getElementById('u').value.trim();
-    const pw=document.getElementById('pw').value;
-    const err=document.getElementById('err');
+  document.getElementById('btn').onclick = async () => {
+    const u = document.getElementById('u').value.trim();
+    const pw = document.getElementById('pw').value;
+    const err = document.getElementById('err');
     err.classList.add('hidden');
-    if(u==='smc_officer'&&pw==='Smc@Spit#2026'){
-      setToken(uid());isOfficer=true;goto('/');
-    }else{err.textContent='Invalid credentials.';err.classList.remove('hidden');}
-  };
-}
-
-function viewDashboard(){
-  if(!requireOfficer())return;
-  const reports=getReports();
-  const challans=getChallans();
-  const cameras=getCameras();
-  const counts={PENDING:0,APPROVED:0,REJECTED:0};
-  reports.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
-  const pendingRows=reports.filter(r=>r.status==='PENDING').sort((a,b)=>b.id-a.id).slice(0,4);
-  const recent=challans.slice().sort((a,b)=>b.id-a.id).slice(0,6);
-  const fineTotal=challans.reduce((a,c)=>a+c.amount,0);
-  const paidTotal=challans.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
-  const paidCount=challans.filter(c=>c.paid).length;
-  const plateMap={};
-  challans.forEach(c=>{if(c.plate!=='Unidentified')plateMap[c.plate]=(plateMap[c.plate]||0)+1;});
-  const topPlates=Object.entries(plateMap).map(([plate,n])=>({plate,n})).sort((a,b)=>b.n-a.n).slice(0,5);
-
-  const statsBody='<div class="stats">'+
-    '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
-    '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
-    '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
-    '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
-  '</div>'+
-  '<div class="stats">'+
-    '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
-    '<div class="stat ok-card"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Paid ('+paidCount+')</div></div>'+
-    '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
-    '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
-  '</div>';
-  const pendingBody=pendingRows.length?'<table><thead><tr><th>#</th><th>Plate</th><th>Score</th><th>Camera</th><th></th></tr></thead><tbody>'+
-    pendingRows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
-    '</tbody></table>':'<p class="muted">No pending reports.</p>';
-  const recentBody=recent.length?'<table><thead><tr><th>#</th><th>Plate</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+
-    recent.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>').join('')+
-    '</tbody></table>':'<p class="muted">No challans yet.</p>';
-  const topBody=topPlates.length?'<table><thead><tr><th>Plate</th><th>Challans</th></tr></thead><tbody>'+
-    topPlates.map(x=>'<tr><td>'+esc(x.plate)+'</td><td>'+x.n+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No data.</p>';
-  const quickBody='<div style="display:flex;flex-wrap:wrap;gap:8px">'+
-    '<a class="btn btn-light" href="#/reports?status=PENDING" style="background:#0b4f9c;color:#fff">Pending reports</a>'+
-    '<a class="btn btn-light" href="#/challans" style="background:#0b4f9c;color:#fff">Challans</a>'+
-    '<a class="btn btn-light" href="#/cameras" style="background:#0b4f9c;color:#fff">Cameras</a>'+
-    '<a class="btn btn-light" href="#/owner" style="background:#0b4f9c;color:#fff">Owner check</a>'+
-  '</div>';
-  app.innerHTML='<div class="page">'+
-    sec('Summary',statsBody,true)+
-    sec('Pending reports',pendingBody,true)+
-    sec('Recent challans',recentBody,true)+
-    sec('Quick links',quickBody,true)+
-  '</div>';
-}
-
-function viewReports(q){
-  if(!requireOfficer())return;
-  const status=(q.get('status')||'ALL').toUpperCase();
-  const search=(q.get('q')||'').trim();
-  let rows=getReports().slice();
-  if(status!=='ALL')rows=rows.filter(r=>r.status===status);
-  if(search){const s=search.toUpperCase();rows=rows.filter(r=>String(r.id)===search||r.plate.toUpperCase().includes(s));}
-  rows.sort((a,b)=>b.id-a.id);
-  const tabs=['ALL','PENDING','APPROVED','REJECTED'];
-  app.innerHTML='<div class="page">'+
-    '<div class="page-title"><h2>Reports'+(status!=='ALL'?' &middot; '+status:'')+'</h2></div>'+
-    '<div class="toolbar">'+tabs.map(t=>'<a class="btn '+(t===status?'':'secondary')+'" href="#/reports?status='+t+(search?'&q='+encodeURIComponent(search):'')+'" style="padding:6px 12px;font-size:13px">'+(t==='ALL'?'All':t.charAt(0)+t.slice(1).toLowerCase())+'</a>').join('')+
-      '<form id="sf" style="display:flex;gap:8px;flex:1;min-width:200px"><input id="si" placeholder="Plate or report id" value="'+esc(search)+'"><button type="submit" style="padding:6px 12px">Search</button></form></div>'+
-    (rows.length?'<table><thead><tr><th>#</th><th>Created</th><th>Plate</th><th>Score</th><th>Status</th><th>Camera</th><th></th></tr></thead><tbody>'+
-      rows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created)+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+statusBadge(r.status)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
-      '</tbody></table>':'<div class="card"><p class="muted">No reports found.</p></div>')+
-  '</div>';
-  document.getElementById('sf').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('si').value.trim();goto('/reports?status='+status+(v?'&q='+encodeURIComponent(v):''));};
-}
-
-function viewReport(id){
-  if(!requireOfficer())return;
-  const reports=getReports();
-  const r=reports.find(x=>x.id===id);
-  if(!r){app.innerHTML='<div class="page"><div class="card"><p class="note err">Not found.</p></div></div>';return;}
-  const challans=getChallans();
-  const challan=challans.find(c=>c.report_id===id)||null;
-  const owner=VEHICLES[r.plate]||null;
-  app.innerHTML='<div class="page">'+
-    '<div class="page-title"><h2>Report #'+r.id+'</h2><a href="#/reports?status=ALL" class="btn secondary" style="padding:6px 12px;font-size:13px">Back</a></div>'+
-    '<div class="card"><table>'+
-      '<tr><th>Created</th><td>'+esc(r.created)+'</td></tr>'+
-      '<tr><th>Plate</th><td>'+esc(r.plate)+' '+(r.plate_conf?'('+Number(r.plate_conf).toFixed(2)+')':'')+'</td></tr>'+
-      '<tr><th>Association</th><td>'+esc(r.association)+'</td></tr>'+
-      '<tr><th>Score</th><td>'+Number(r.score).toFixed(2)+'</td></tr>'+
-      '<tr><th>Camera</th><td>'+esc(r.camera)+'</td></tr>'+
-      '<tr><th>Status</th><td>'+statusBadge(r.status)+'</td></tr>'+
-      (r.officer?'<tr><th>Officer</th><td>'+esc(r.officer)+'</td></tr>':'')+
-      (r.decided?'<tr><th>Decided</th><td>'+esc(r.decided)+'</td></tr>':'')+
-      (r.owner_note?'<tr><th>Note</th><td>'+esc(r.owner_note)+'</td></tr>':'')+
-    '</table></div>'+
-    '<div class="card"><h3>Proof</h3><p class="muted">Photo and video proof appear here on the real system. This portal shows report data.</p></div>'+
-    (owner?'<div class="card"><h3>Owner record</h3><table>'+
-      '<tr><th>Name</th><td>'+esc(owner.name)+'</td></tr>'+
-      '<tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr>'+
-      '<tr><th>City</th><td>'+esc(owner.city)+'</td></tr>'+
-      '<tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr>'+
-    '</table></div>':'')+
-    (r.status==='PENDING'?'<div class="card"><h3>Decision</h3><p>Approve to create a challan. Reject to delete the video.</p>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
-        '<button class="success" id="appr">Approve</button>'+
-        '<button class="danger" id="rej">Reject</button>'+
-      '</div></div>':'')+
-    (challan?'<div class="card"><h3>Challan created</h3><p>CH-'+String(challan.id).padStart(4,'0')+' &middot; '+fmt(challan.amount)+' &middot; '+(challan.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</p>'+
-      '<a class="btn btn-light" href="#/pay/'+challan.pay_token+'" style="background:#0b4f9c;color:#fff;margin-top:8px;display:inline-block">Open payment page</a></div>':'')+
-  '</div>';
-  const aBtn=document.getElementById('appr');
-  if(aBtn)aBtn.onclick=()=>{
-    const decided=now();
-    const reps=getReports();
-    const idx=reps.findIndex(x=>x.id===id);
-    reps[idx].status='APPROVED';reps[idx].officer='smc_officer';reps[idx].decided=decided;
-    setReports(reps);
-    const tok=Math.random().toString(36).slice(2,12);
-    const challans=getChallans();
-    const nid=DB.get('nextChallanId')||1;
-    challans.push({id:nid,report_id:id,plate:r.plate,amount:500,reason:'Spitting in a public place',created:decided,pay_token:tok,paid:0,paid_at:null,txn:null});
-    setChallans(challans);DB.set('nextChallanId',nid+1);
-    alert('Approved. Challan created.');viewReport(id);
-  };
-  const rBtn=document.getElementById('rej');
-  if(rBtn)rBtn.onclick=()=>{
-    const note=prompt('Reason for rejection (optional):')||'';
-    const decided=now();
-    const reps=getReports();
-    const idx=reps.findIndex(x=>x.id===id);
-    reps[idx].status='REJECTED';reps[idx].officer='smc_officer';reps[idx].decided=decided;reps[idx].owner_note=note;
-    setReports(reps);
-    alert('Rejected.');viewReport(id);
-  };
-}
-
-function viewChallans(){
-  if(!requireOfficer())return;
-  const rows=getChallans().slice().sort((a,b)=>b.id-a.id);
-  const paidCount=rows.filter(c=>c.paid).length;
-  const paidAmt=rows.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
-  const unpaidAmt=rows.filter(c=>!c.paid).reduce((a,c)=>a+c.amount,0);
-  app.innerHTML='<div class="page">'+
-    '<div class="page-title"><h2>Challans</h2></div>'+
-    '<div class="stats">'+
-      '<div class="stat"><div class="num">'+rows.length+'</div><div class="lbl">Total</div></div>'+
-      '<div class="stat ok-card"><div class="num">'+paidCount+'</div><div class="lbl">Paid</div></div>'+
-      '<div class="stat ok-card"><div class="num">'+fmt(paidAmt)+'</div><div class="lbl">Collected</div></div>'+
-      '<div class="stat warn-card"><div class="num">'+fmt(unpaidAmt)+'</div><div class="lbl">Pending</div></div>'+
-    '</div>'+
-    (rows.length?'<table><thead><tr><th>Challan</th><th>Report</th><th>Plate</th><th>Amount</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>'+
-      rows.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+c.report_id+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+esc(c.created)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay link</a></td></tr>').join('')+
-      '</tbody></table>':'<div class="card"><p class="muted">No challans yet.</p></div>')+
-  '</div>';
-}
-
-function viewPay(q,token){
-  const challans=getChallans();
-  const c=challans.find(x=>x.pay_token===token);
-  if(!c){app.innerHTML='<div class="page"><div class="card"><p class="note err">Not found.</p></div></div>';return;}
-  const owner=VEHICLES[c.plate]||null;
-  app.innerHTML='<div class="page">'+
-    '<div class="center" style="margin:8px 0"><span class="pay-tag test">TEST MODE</span></div>'+
-    '<div class="challan">'+
-      '<div class="challan-head"><div><div class="challan-label">Smart Spit Reporter &middot; E-Challan</div><div class="challan-serial">CH-'+String(c.id).padStart(4,'0')+'</div></div><div class="challan-amount">'+fmt(c.amount)+'</div></div>'+
-      '<div class="challan-body"><table>'+
-        '<tr><th>Plate</th><td>'+esc(c.plate)+'</td></tr>'+
-        '<tr><th>Reason</th><td>'+esc(c.reason)+'</td></tr>'+
-        '<tr><th>Issued</th><td>'+esc(c.created)+'</td></tr>'+
-        '<tr><th>Status</th><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>'+
-        (owner?'<tr><th>Owner</th><td>'+esc(owner.name)+' &middot; '+esc(owner.city)+'</td></tr>':'')+
-        (c.paid?'<tr><th>Paid at</th><td>'+esc(c.paid_at)+'</td></tr><tr><th>TXN</th><td>'+esc(c.txn)+'</td></tr>':'')+
-      '</table>'+
-      (c.paid?'<p class="note ok" style="margin-top:12px">Payment received. Thank you.</p>':
-        '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px">'+
-          '<div class="pay-qr" id="qr"></div>'+
-          '<p class="muted">Scan the QR with any UPI app, or press Pay below (test mode - no real money).</p>'+
-          '<button class="success" id="paybtn">Pay now (TEST MODE)</button>'+
-        '</div>')+
-      '</div>'+
-      '<div class="challan-foot">This is a test page. It does not take real money.</div>'+
-    '</div>'+
-  '</div>';
-  const qr=document.getElementById('qr');
-  if(qr){
-    const canvas=document.createElement('canvas');canvas.width=154;canvas.height=154;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,154,154);
-    ctx.fillStyle='#000';
-    function finder(x,y){ctx.fillRect(x,y,42,42);ctx.fillStyle='#fff';ctx.fillRect(x+6,y+6,30,30);ctx.fillStyle='#000';ctx.fillRect(x+12,y+12,18,18);}
-    finder(8,8);finder(104,8);finder(8,104);
-    let seed=0;for(let i=0;i<token.length;i++)seed+=token.charCodeAt(i);
-    for(let y=0;y<154;y+=7)for(let x=0;x<154;x+=7){
-      if((x<56&&y<56)||(x>=98&&y<56)||(x<56&&y>=98))continue;
-      if(((seed*x*31+y*17)%7)<3)ctx.fillRect(x+1,y+1,5,5);
+    try {
+      const data = await api('/api/officer/login', { method:'POST', body: JSON.stringify({username:u, password:pw}) });
+      setToken(data.token); isOfficer = true;
+      goto('/');
+    } catch(e) {
+      err.textContent = e.message || 'Login failed.'; err.classList.remove('hidden');
     }
-    ctx.fillStyle='#0b4f9c';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('PAY',77,80);
-    qr.appendChild(canvas);
-  }
-  const pb=document.getElementById('paybtn');
-  if(pb)pb.onclick=()=>{
-    const challans=getChallans();
-    const idx=challans.findIndex(x=>x.pay_token===token);
-    const paidAt=now();
-    const txn='TXN-'+Math.floor(Math.random()*900000+100000);
-    challans[idx].paid=1;challans[idx].paid_at=paidAt;challans[idx].txn=txn;
-    setChallans(challans);
-    alert('Payment recorded (test mode).');viewPay(q,token);
   };
 }
 
-function viewCameras(){
-  if(!requireOfficer())return;
-  const rows=getCameras();
-  app.innerHTML='<div class="page">'+
-    '<div class="page-title"><h2>Cameras</h2></div>'+
-    '<div class="card"><h3>Add a camera</h3><p class="muted">Phone, CCTV, USB webcam or laptop camera. Type 0 for laptop webcam.</p>'+
-      '<div class="grid grid-3">'+
-        '<div class="form-row"><label>Name</label><input id="cn" placeholder="Camera 1"></div>'+
-        '<div class="form-row"><label>Address / number</label><input id="cu" placeholder="http://192.168.1.20:8080 or 0"></div>'+
-        '<div class="form-row"><label>Type</label><select id="ck"><option value="phone">Phone</option><option value="cctv">CCTV</option><option value="usb">USB webcam</option><option value="laptop">Laptop</option></select></div>'+
+// ---------- Dashboard ----------
+async function viewDashboard() {
+  if (!requireOfficer()) return;
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/reports');
+    const counts = d.counts;
+    const recent = d.recentChallans;
+    const pendingRows = d.pendingRows;
+    const topPlates = d.topPlates;
+    const statsBody = '<div class="stats">'+
+        '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+        '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+        '<div class="stat"><div class="num">'+d.challanTotal+'</div><div class="lbl">Challans</div></div>'+
       '</div>'+
-      '<button id="addcam">Connect camera</button>'+
-    '</div>'+
-    '<div class="cam-grid" id="camgrid"></div>'+
-  '</div>';
-  renderCamGrid(rows);
-  document.getElementById('addcam').onclick=()=>{
-    const name=document.getElementById('cn').value.trim();
-    const url=document.getElementById('cu').value.trim();
-    const kind=document.getElementById('ck').value;
-    if(!name||!url){alert('Enter name and address.');return;}
-    const cams=getCameras();
-    const nid=DB.get('nextCamId')||1;
-    cams.push({id:nid,name,url,kind,created:now()});
-    setCameras(cams);DB.set('nextCamId',nid+1);
-    viewCameras();
-  };
+      '<div class="stats">'+
+        '<div class="stat"><div class="num">'+fmt(d.fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+fmt(d.paidTotal)+'</div><div class="lbl">Paid ('+d.paidCount+')</div></div>'+
+        '<div class="stat"><div class="num">'+d.camCount+'</div><div class="lbl">Cameras</div></div>'+
+        '<div class="stat"><div class="num">'+d.rows.length+'</div><div class="lbl">Reports shown</div></div>'+
+      '</div>';
+    const pendingBody = (pendingRows.length? '<table><thead><tr><th>#</th><th>Plate</th><th>Score</th><th>Camera</th><th></th></tr></thead><tbody>'+
+          pendingRows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
+          '</tbody></table>' : '<p class="muted">No pending reports.</p>');
+    const recentBody = (recent.length? '<table><thead><tr><th>#</th><th>Plate</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+
+          recent.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>').join('')+
+          '</tbody></table>' : '<p class="muted">No challans yet.</p>');
+    const topBody = (topPlates.length? '<table><thead><tr><th>Plate</th><th>Challans</th></tr></thead><tbody>'+
+        topPlates.map(x=>'<tr><td>'+esc(x.plate)+'</td><td>'+x.n+'</td></tr>').join('')+'</tbody></table>' : '<p class="muted">No data.</p>');
+    const quickBody = '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+        '<a class="btn btn-light" href="#/reports?status=PENDING" style="background:#0b4f9c;color:#fff">Pending reports</a>'+
+        '<a class="btn btn-light" href="#/challans" style="background:#0b4f9c;color:#fff">Challans</a>'+
+        '<a class="btn btn-light" href="#/cameras" style="background:#0b4f9c;color:#fff">Cameras</a>'+
+        '<a class="btn btn-light" href="#/owner" style="background:#0b4f9c;color:#fff">Owner check</a>'+
+      '</div>';
+    app.innerHTML = '<div class="page">'+
+      sec('Summary', statsBody)+
+      sec('Pending reports', pendingBody)+
+      sec('Recent challans', recentBody)+
+      sec('Top plates', topBody)+
+      sec('Quick links', quickBody)+
+    '</div>';
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
 }
-function renderCamGrid(rows){
-  const g=document.getElementById('camgrid');if(!g)return;
-  g.innerHTML=(rows||[]).map(c=>'<div class="card" style="margin:0"><h3>'+esc(c.name)+'</h3><p class="muted" style="word-break:break-all">'+esc(c.url)+'</p>'+
+
+// ---------- Reports ----------
+async function viewReports(q) {
+  if (!requireOfficer()) return;
+  const status = (q.get('status')||'ALL').toUpperCase();
+  const search = (q.get('q')||'').trim();
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/reports?status='+encodeURIComponent(status)+'&q='+encodeURIComponent(search));
+    const rows = d.rows;
+    const tabs = ['ALL','PENDING','APPROVED','REJECTED'];
+    app.innerHTML = '<div class="page">'+
+      '<div class="page-title"><h2>Reports'+(status!=='ALL'?' &middot; '+status:'')+'</h2></div>'+
+      '<div class="toolbar">'+
+        tabs.map(t=>'<a class="btn '+(t===status?'':'secondary')+'" href="#/reports?status='+t+(search?'&q='+encodeURIComponent(search):'')+'" style="padding:6px 12px;font-size:13px">'+(t==='ALL'?'All':t.charAt(0)+t.slice(1).toLowerCase())+'</a>').join('')+
+        '<form id="sf" style="display:flex;gap:8px;flex:1;min-width:200px"><input id="si" placeholder="Plate or report id" value="'+esc(search)+'"><button type="submit" style="padding:6px 12px">Search</button></form>'+
+      '</div>'+
+      (rows.length? '<table><thead><tr><th>#</th><th>Created</th><th>Plate</th><th>Score</th><th>Status</th><th>Camera</th><th></th></tr></thead><tbody>'+
+        rows.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(r.created)+'</td><td>'+esc(r.plate)+'</td><td>'+Number(r.score).toFixed(2)+'</td><td>'+statusBadge(r.status)+'</td><td>'+esc(r.camera)+'</td><td><a href="#/report/'+r.id+'">Open</a></td></tr>').join('')+
+        '</tbody></table>' : '<div class="card"><p class="muted">No reports found.</p></div>')+
+    '</div>';
+    document.getElementById('sf').onsubmit = (e)=>{ e.preventDefault(); const v=document.getElementById('si').value.trim(); goto('/reports?status='+status+(v?'&q='+encodeURIComponent(v):'')); };
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
+}
+
+// ---------- Report detail ----------
+async function viewReport(id) {
+  if (!requireOfficer()) return;
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/report/'+id);
+    const r = d.report;
+    const challan = d.challan;
+    const owner = d.owner;
+    app.innerHTML = '<div class="page">'+
+      '<div class="page-title"><h2>Report #'+r.id+'</h2><a href="#/reports?status=ALL" class="btn secondary" style="padding:6px 12px;font-size:13px">Back</a></div>'+
+      '<div class="card"><table>'+
+        '<tr><th>Created</th><td>'+esc(r.created)+'</td></tr>'+
+        '<tr><th>Plate</th><td>'+esc(r.plate)+' '+(r.plate_conf? '('+Number(r.plate_conf).toFixed(2)+')':'')+'</td></tr>'+
+        '<tr><th>Association</th><td>'+esc(r.association)+'</td></tr>'+
+        '<tr><th>Score</th><td>'+Number(r.score).toFixed(2)+'</td></tr>'+
+        '<tr><th>Camera</th><td>'+esc(r.camera)+'</td></tr>'+
+        '<tr><th>Status</th><td>'+statusBadge(r.status)+'</td></tr>'+
+        (r.officer?'<tr><th>Officer</th><td>'+esc(r.officer)+'</td></tr>':'')+
+        (r.decided?'<tr><th>Decided</th><td>'+esc(r.decided)+'</td></tr>':'')+
+        (r.owner_note?'<tr><th>Note</th><td>'+esc(r.owner_note)+'</td></tr>':'')+
+      '</table></div>'+
+      '<div class="card"><h3>Proof</h3><p class="muted">Photo and video proof would appear here on the real system. This portal shows the report data.</p></div>'+
+      (owner? '<div class="card"><h3>Owner record</h3><table>'+
+        '<tr><th>Name</th><td>'+esc(owner.name)+'</td></tr>'+
+        '<tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr>'+
+        '<tr><th>City</th><td>'+esc(owner.city)+'</td></tr>'+
+        '<tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr>'+
+      '</table></div>':'')+
+      (r.status==='PENDING' ? '<div class="card"><h3>Decision</h3><p>Approve to create a challan. Reject to delete the video.</p>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+          '<button class="success" id="appr">Approve</button>'+
+          '<button class="danger" id="rej">Reject</button>'+
+        '</div></div>' : '')+
+      (challan? '<div class="card"><h3>Challan created</h3><p>CH-'+String(challan.id).padStart(4,'0')+' &middot; '+fmt(challan.amount)+' &middot; '+(challan.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</p>'+
+        '<a class="btn btn-light" href="#/pay/'+challan.pay_token+'" style="background:#0b4f9c;color:#fff;margin-top:8px;display:inline-block">Open payment page</a></div>':'')+
+    '</div>';
+    const aBtn = document.getElementById('appr');
+    if (aBtn) aBtn.onclick = async () => {
+      try {
+        await api('/api/report/'+id+'/approve', { method:'POST' });
+        alert('Approved. Challan created.');
+        viewReport(id);
+      } catch(e){ alert(e.message); }
+    };
+    const rBtn = document.getElementById('rej');
+    if (rBtn) rBtn.onclick = async () => {
+      const note = prompt('Reason for rejection (optional):')||'';
+      try {
+        await api('/api/report/'+id+'/reject', { method:'POST', body: JSON.stringify({note}) });
+        alert('Rejected.');
+        viewReport(id);
+      } catch(e){ alert(e.message); }
+    };
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
+}
+
+// ---------- Challans ----------
+async function viewChallans() {
+  if (!requireOfficer()) return;
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/challans');
+    const rows = d.rows;
+    const paidCount = rows.filter(c=>c.paid).length;
+    const paidAmt = rows.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
+    const unpaidAmt = rows.filter(c=>!c.paid).reduce((a,c)=>a+c.amount,0);
+    app.innerHTML = '<div class="page">'+
+      '<div class="page-title"><h2>Challans</h2></div>'+
+      '<div class="stats">'+
+        '<div class="stat"><div class="num">'+rows.length+'</div><div class="lbl">Total</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+paidCount+'</div><div class="lbl">Paid</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+fmt(paidAmt)+'</div><div class="lbl">Collected</div></div>'+
+        '<div class="stat warn-card"><div class="num">'+fmt(unpaidAmt)+'</div><div class="lbl">Pending</div></div>'+
+      '</div>'+
+      (rows.length? '<table><thead><tr><th>Challan</th><th>Report</th><th>Plate</th><th>Amount</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>'+
+        rows.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+c.report_id+'</td><td>'+esc(c.plate)+'</td><td>'+fmt(c.amount)+'</td><td>'+esc(c.created)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay link</a></td></tr>').join('')+
+        '</tbody></table>' : '<div class="card"><p class="muted">No challans yet.</p></div>')+
+    '</div>';
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
+}
+
+// ---------- Payment ----------
+async function viewPay(q, token) {
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/challan/'+token);
+    const c = d.challan;
+    const owner = d.owner;
+    app.innerHTML = '<div class="page">'+
+      '<div class="center" style="margin:8px 0"><span class="pay-tag test">TEST MODE</span></div>'+
+      '<div class="challan">'+
+        '<div class="challan-head"><div><div class="challan-label">Smart Spit Reporter &middot; E-Challan</div><div class="challan-serial">CH-'+String(c.id).padStart(4,'0')+'</div></div><div class="challan-amount">'+fmt(c.amount)+'</div></div>'+
+        '<div class="challan-body"><table>'+
+          '<tr><th>Plate</th><td>'+esc(c.plate)+'</td></tr>'+
+          '<tr><th>Reason</th><td>'+esc(c.reason)+'</td></tr>'+
+          '<tr><th>Issued</th><td>'+esc(c.created)+'</td></tr>'+
+          '<tr><th>Status</th><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td></tr>'+
+          (owner?'<tr><th>Owner</th><td>'+esc(owner.name)+' &middot; '+esc(owner.city)+'</td></tr>':'')+
+          (c.paid?'<tr><th>Paid at</th><td>'+esc(c.paid_at)+'</td></tr><tr><th>TXN</th><td>'+esc(c.txn)+'</td></tr>':'')+
+        '</table>'+
+        (c.paid? '<p class="note ok" style="margin-top:12px">Payment received. Thank you.</p>' :
+          '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px">'+
+            '<div class="pay-qr" id="qr"></div>'+
+            '<p class="muted">Scan the QR with any UPI app, or press Pay below (test mode - no real money).</p>'+
+            '<button class="success" id="paybtn">Pay now (TEST MODE)</button>'+
+          '</div>')+
+        '</div>'+
+        '<div class="challan-foot">This is a test page. It does not take real money.</div>'+
+      '</div>'+
+    '</div>';
+    const qr = document.getElementById('qr');
+    if (qr) {
+      const canvas = document.createElement('canvas'); canvas.width=154; canvas.height=154;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,154,154);
+      ctx.fillStyle='#000';
+      function finder(x,y){ ctx.fillRect(x,y,42,42); ctx.fillStyle='#fff'; ctx.fillRect(x+6,y+6,30,30); ctx.fillStyle='#000'; ctx.fillRect(x+12,y+12,18,18); }
+      finder(8,8); finder(104,8); finder(8,104);
+      let seed = 0; for(let i=0;i<token.length;i++) seed += token.charCodeAt(i);
+      for(let y=0;y<154;y+=7) for(let x=0;x<154;x+=7) {
+        if ((x<56&&y<56)||(x>=98&&y<56)||(x<56&&y>=98)) continue;
+        if (((seed*x*31+y*17)%7)<3) ctx.fillRect(x+1,y+1,5,5);
+      }
+      ctx.fillStyle='#0b4f9c'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center'; ctx.fillText('PAY',77,80);
+      qr.appendChild(canvas);
+    }
+    const pb = document.getElementById('paybtn');
+    if (pb) pb.onclick = async () => {
+      try {
+        await api('/api/pay/'+token, { method:'POST' });
+        alert('Payment recorded (test mode).');
+        viewPay(q, token);
+      } catch(e){ alert(e.message); }
+    };
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
+}
+
+// ---------- Cameras ----------
+async function viewCameras() {
+  if (!requireOfficer()) return;
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/cameras');
+    const rows = d.rows;
+    app.innerHTML = '<div class="page">'+
+      '<div class="page-title"><h2>Cameras</h2></div>'+
+      '<div class="card"><h3>Add a camera</h3><p class="muted">Phone, CCTV, USB webcam or laptop camera. Type 0 for laptop webcam.</p>'+
+        '<div class="grid grid-3">'+
+          '<div class="form-row"><label>Name</label><input id="cn" placeholder="Camera 1"></div>'+
+          '<div class="form-row"><label>Address / number</label><input id="cu" placeholder="http://192.168.1.20:8080 or 0"></div>'+
+          '<div class="form-row"><label>Type</label><select id="ck"><option value="phone">Phone</option><option value="cctv">CCTV</option><option value="usb">USB webcam</option><option value="laptop">Laptop</option></select></div>'+
+        '</div>'+
+        '<button id="addcam">Connect camera</button>'+
+      '</div>'+
+      '<div class="cam-grid" id="camgrid"></div>'+
+    '</div>';
+    renderCamGrid(rows);
+    document.getElementById('addcam').onclick = async () => {
+      const name = document.getElementById('cn').value.trim();
+      const url = document.getElementById('cu').value.trim();
+      const kind = document.getElementById('ck').value;
+      if (!name || !url) { alert('Enter name and address.'); return; }
+      try {
+        await api('/api/cameras', { method:'POST', body: JSON.stringify({name,url,kind}) });
+        viewCameras();
+      } catch(e){ alert(e.message); }
+    };
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
+  }
+}
+function renderCamGrid(rows) {
+  const g = document.getElementById('camgrid'); if(!g) return;
+  g.innerHTML = (rows||[]).map(c=>'<div class="card" style="margin:0"><h3>'+esc(c.name)+'</h3><p class="muted" style="word-break:break-all">'+esc(c.url)+'</p>'+
     '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="badge warn">'+esc(c.kind)+'</span>'+
     '<button class="danger" style="padding:4px 8px;font-size:12px" onclick="removeCam('+c.id+')">Remove</button></div></div>').join('');
 }
-function removeCam(id){const cams=getCameras().filter(c=>c.id!==id);setCameras(cams);viewCameras();}
-
-function viewStats(){
-  if(!requireOfficer())return;
-  const reports=getReports();
-  const challans=getChallans();
-  const cameras=getCameras();
-  const counts={PENDING:0,APPROVED:0,REJECTED:0};
-  reports.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
-  const fineTotal=challans.reduce((a,c)=>a+c.amount,0);
-  const paidTotal=challans.filter(c=>c.paid).reduce((a,c)=>a+c.amount,0);
-  const paidCount=challans.filter(c=>c.paid).length;
-  const byCamera={};
-  reports.forEach(r=>{byCamera[r.camera]=(byCamera[r.camera]||0)+1;});
-  const byArr=Object.entries(byCamera).map(([camera,n])=>({camera,n}));
-  const maxC=Math.max(1,...byArr.map(x=>x.n));
-  app.innerHTML='<div class="page">'+
-    '<div class="page-title"><h2>Statistics</h2></div>'+
-    '<div class="stats">'+
-      '<div class="stat"><div class="num">'+reports.length+'</div><div class="lbl">Reports</div></div>'+
-      '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
-      '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
-      '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
-    '</div>'+
-    '<div class="stats">'+
-      '<div class="stat"><div class="num">'+challans.length+'</div><div class="lbl">Challans</div></div>'+
-      '<div class="stat ok-card"><div class="num">'+fmt(paidTotal)+'</div><div class="lbl">Collected</div></div>'+
-      '<div class="stat"><div class="num">'+fmt(fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
-      '<div class="stat"><div class="num">'+cameras.length+'</div><div class="lbl">Cameras</div></div>'+
-    '</div>'+
-    '<div class="card"><h3>Reports by camera</h3>'+
-      byArr.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:#33424d"><span>'+esc(x.camera)+'</span><div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+Math.round(x.n/maxC*100)+'%"></span></div><span>'+x.n+'</span></div>').join('')+
-    '</div>'+
-    '<div class="card"><h3>Approval rate</h3>'+
-      '<div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'%"></span></div>'+
-      '<p class="muted">'+(reports.length?Math.round(counts.APPROVED/reports.length*100):0)+'% of reports approved.</p></div>'+
-  '</div>';
+async function removeCam(id) {
+  try { await api('/api/cameras/'+id, { method:'DELETE' }); viewCameras(); } catch(e){ alert(e.message); }
 }
 
-function viewOwner(q){
-  const plate=(q.get('plate')||'').trim();
-  let result='';
-  if(plate){
-    const challans=getChallans().filter(c=>c.plate.toUpperCase()===plate.toUpperCase());
-    const owner=VEHICLES[plate.toUpperCase()]||null;
-    result='<div class="card"><h3>Result for '+esc(plate)+'</h3>'+
-      (owner?'<table><tr><th>Name</th><td>'+esc(owner.name)+'</td></tr><tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr><tr><th>City</th><td>'+esc(owner.city)+'</td></tr><tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr></table>':
-        '<p class="note err">No owner record found for this plate.</p>')+
-      (challans.length?'<h3 style="margin-top:12px">Challans</h3><table><thead><tr><th>Challan</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>'+
-        challans.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay</a></td></tr>').join('')+'</tbody></table>':
-        '<p class="muted" style="margin-top:8px">No challans for this plate.</p>')+
-      '</div>';
+// ---------- Stats ----------
+async function viewStats() {
+  if (!requireOfficer()) return;
+  app.innerHTML = '<div class="page"><p class="muted">Loading...</p></div>';
+  try {
+    const d = await api('/api/stats');
+    const counts = d.counts;
+    const byCamera = d.byCamera;
+    const maxC = Math.max(1, ...byCamera.map(x=>x.n));
+    app.innerHTML = '<div class="page">'+
+      '<div class="page-title"><h2>Statistics</h2></div>'+
+      '<div class="stats">'+
+        '<div class="stat"><div class="num">'+d.total+'</div><div class="lbl">Reports</div></div>'+
+        '<div class="stat warn-card"><div class="num">'+counts.PENDING+'</div><div class="lbl">Pending</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+counts.APPROVED+'</div><div class="lbl">Approved</div></div>'+
+        '<div class="stat bad-card"><div class="num">'+counts.REJECTED+'</div><div class="lbl">Rejected</div></div>'+
+      '</div>'+
+      '<div class="stats">'+
+        '<div class="stat"><div class="num">'+d.challanTotal+'</div><div class="lbl">Challans</div></div>'+
+        '<div class="stat ok-card"><div class="num">'+fmt(d.paidTotal)+'</div><div class="lbl">Collected</div></div>'+
+        '<div class="stat"><div class="num">'+fmt(d.fineTotal)+'</div><div class="lbl">Total fine</div></div>'+
+        '<div class="stat"><div class="num">'+d.camCount+'</div><div class="lbl">Cameras</div></div>'+
+      '</div>'+
+      '<div class="card"><h3>Reports by camera</h3>'+
+        byCamera.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:12px;color:#33424d"><span>'+esc(x.camera)+'</span><div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+Math.round(x.n/maxC*100)+'%"></span></div><span>'+x.n+'</span></div>').join('')+
+      '</div>'+
+      '<div class="card"><h3>Approval rate</h3>'+
+        '<div style="background:#e3e9f1;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;background:#0b4f9c;border-radius:999px;width:'+(d.total? Math.round(counts.APPROVED/d.total*100):0)+'%"></span></div>'+
+        '<p class="muted">'+(d.total? Math.round(counts.APPROVED/d.total*100):0)+'% of reports approved.</p></div>'+
+    '</div>';
+  } catch(e) {
+    app.innerHTML = '<div class="page"><div class="card"><p class="note err">'+esc(e.message)+'</p></div></div>';
   }
-  app.innerHTML='<div class="page">'+
+}
+
+// ---------- Owner check ----------
+async function viewOwner(q) {
+  const plate = (q.get('plate')||'').trim();
+  let result = '';
+  if (plate) {
+    try {
+      const d = await api('/api/owner?plate='+encodeURIComponent(plate));
+      const owner = d.owner;
+      const challans = d.challans;
+      result = '<div class="card"><h3>Result for '+esc(plate)+'</h3>'+
+        (owner? '<table><tr><th>Name</th><td>'+esc(owner.name)+'</td></tr><tr><th>Vehicle</th><td>'+esc(owner.vehicle)+'</td></tr><tr><th>City</th><td>'+esc(owner.city)+'</td></tr><tr><th>Contact</th><td>'+esc(owner.contact)+'</td></tr></table>' :
+          '<p class="note err">No owner record found for this plate.</p>')+
+        (challans.length? '<h3 style="margin-top:12px">Challans</h3><table><thead><tr><th>Challan</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>'+
+          challans.map(c=>'<tr><td>CH-'+String(c.id).padStart(4,'0')+'</td><td>'+fmt(c.amount)+'</td><td>'+(c.paid?'<span class="badge ok">PAID</span>':'<span class="badge warn">UNPAID</span>')+'</td><td><a href="#/pay/'+c.pay_token+'">Pay</a></td></tr>').join('')+'</tbody></table>' : '<p class="muted" style="margin-top:8px">No challans for this plate.</p>')+
+        '</div>';
+    } catch(e) {
+      result = '<div class="card"><p class="note err">'+esc(e.message)+'</p></div>';
+    }
+  }
+  app.innerHTML = '<div class="page">'+
     '<div class="page-title"><h2>Owner check</h2></div>'+
     '<div class="card"><p>Enter a number plate to see the owner record and any challans.</p>'+
       '<form id="of" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
@@ -590,11 +623,12 @@ function viewOwner(q){
     result+
     '<div class="card"><h3>Sample plates</h3><p class="muted">MH 12 AB 1234 &middot; DL 8C AB 9999 &middot; KA 05 MN 4321 &middot; GJ 01 CD 5678</p></div>'+
   '</div>';
-  document.getElementById('of').onsubmit=(e)=>{e.preventDefault();const v=document.getElementById('op').value.trim();goto('/owner?plate='+encodeURIComponent(v));};
+  document.getElementById('of').onsubmit = (e)=>{ e.preventDefault(); const v=document.getElementById('op').value.trim(); goto('/owner?plate='+encodeURIComponent(v)); };
 }
 
-function viewAbout(){
-  app.innerHTML='<div class="page">'+
+// ---------- About ----------
+function viewAbout() {
+  app.innerHTML = '<div class="page">'+
     '<div class="page-title"><h2>How it works</h2></div>'+
     '<div class="card"><p>The system is simple and safe. The camera only reports. An officer makes the decision. No challan is made without approval.</p>'+
       '<ol><li><b>Camera watches</b> - checks each frame for a spit.</li>'+
@@ -606,6 +640,8 @@ function viewAbout(){
       '<li>Unclear plate is "Unidentified". Never guessed.</li>'+
       '<li>Spitter may be passenger, not owner.</li>'+
     '</ul></div>'+
+    '<div class="card"><h3>Android app</h3><p>Download the APK and install. Opens this portal in full-screen mobile view.</p>'+
+      '<a class="btn btn-light" href="/SmartSpitReporter.apk" download style="background:#0b4f9c;color:#fff;margin-top:8px;display:inline-block">Download APK</a></div>'+
   '</div>';
 }
 
